@@ -632,6 +632,10 @@ Create a new file and write data into it.
 **Return:**  
 `{ "size": <file-size> }`
 
+Besides the storage types listed under `storages`, `type` may also be `IMAVE` (the device's iMave folder, shown as "MVR/iMave" in storage browser).
+Use it to upload image files for overlays, which are loaded from the iMave folder (see *Overlays* section below), e.g. `POST /api/files/IMAVE/sample.png`.
+Files uploaded to `INTERNAL` storage can't be used by overlays.
+
 
 #### `DELETE /api/files/<type>/<path>`
 
@@ -811,9 +815,11 @@ Study is being closed.
 
 `{ "studyRecordTime": 3000 }`  
 While recording is active, this is current time of recorded file. This value is updated every second.
+When recording starts with pre-recorded part, time starts from length of that part.
 
-`{ "studyPreRecordTime": 10000 }`  
-While pre-recording is running (not recording), this is the length of the buffered pre-recorded part in ms (shown in green on the Live screen); -1 when pre-recording stopped. Since FW 261125.
+`{ "studyPreRecordTime": 5000 }`  
+While not recording and pre-recording is running, this is time (ms) of video collected in pre-recording buffer (shown in green on the Live screen),
+capped at configured `pre_recording` seconds. Updated every second; value -1 means pre-recording stopped. Since FW 261125.
 
 `{ "studyRecordState": "STOPPED" }`  
 State of video recording changed. Possible values are: `STOPPED`, `RUNNING`, `PAUSED`
@@ -1480,7 +1486,7 @@ Following background types are possible:
 
 - No background
 - Image from png or jpg file stored in local folder on device's storage (iMave folder)
-- Image uploaded by API command (in png or jpg format) 
+- Image uploaded by API command (in png or jpg format): upload it into iMave folder with `POST /api/files/IMAVE/<file-name>` (body is raw file data), then reference it by `<file-name>` in `backgroundLocalFile` or `localFile`. Sub-folders are allowed, e.g. `overlays/logo.png`. Files uploaded to `INTERNAL` storage are not visible to overlays.
 - Solid color, in format described in *Colors* 
 
 Background images can have transparent pixels.
