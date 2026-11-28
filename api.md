@@ -419,6 +419,7 @@ freeze_position // Int 0..5 corner; 0=off, 5=full screen
 stamp // Int 0..4
 video_time_limit // Int seconds 0..600
 time_lapse_speed // Int time multiplier (e.g. 60 = 1min->1sec)
+pre_recording // Int seconds: 0, 5, 10, 15, 20, 30; 0 = off (default). Since FW 261125
 video_pip // Int 0..4 corner; 0=off
 video_pip_size // Int percent size of screen
 pause_function // Boolean
@@ -810,6 +811,9 @@ Study is being closed.
 
 `{ "studyRecordTime": 3000 }`  
 While recording is active, this is current time of recorded file. This value is updated every second.
+
+`{ "studyPreRecordTime": 10000 }`  
+While pre-recording is running (not recording), this is the length of the buffered pre-recorded part in ms (shown in green on the Live screen); -1 when pre-recording stopped. Since FW 261125.
 
 `{ "studyRecordState": "STOPPED" }`  
 State of video recording changed. Possible values are: `STOPPED`, `RUNNING`, `PAUSED`

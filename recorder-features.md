@@ -252,6 +252,47 @@ Tap the “Show logo” slider to enable logo overlay.
 
 Select the logo position relative to the Area Of Interest (AOI): top-left, top-right, bottom-left, or bottom-right. The logo size can be adjusted using a “Size” slider, which ranges from 5% to 40% relative to the AOI vertical size, in 5% increments. Set the logo size and position so that it does not overlap the date stamp.
 
+## Pre-recording
+
+Applicable device models: MVR435, MVR436, MVR450, MVR460, MTR133, MTR156, MTR245. Not available for the previous-generation MVR400, MVR405, MVR409, MVR420.
+
+Available since firmware version FW 261125.
+
+Category: Recording. Workflow stage: Live / Recording.
+
+Purpose: Do not miss the moment before the Record button is pressed. When pre-recording is enabled, the MVR/MTR recorder keeps the last few seconds of live video in memory while not recording. When recording starts, the video file begins with these buffered seconds, so the recording effectively starts some seconds before Record was pressed.
+
+### Setting
+
+Configured on the **Recording Options** screen (slider *Pre-recording*): Off (default), 5, 10, 15, 20, 30 seconds. Also available via the API settings field `pre_recording` (see api.md). The current value is shown on the **Information** screen (Recording section).
+
+The Recording Options screen shows an orange warning under the title when pre-recording is set but can't work with the current settings: *"Pre-recording does not work with Auto record"* or *"Pre-recording does not work with Time lapse"*.
+
+### Behavior
+
+- Applies only to video recorded to **Internal** storage. Files recorded in parallel to USB or network storage start at the moment Record is pressed (these storages may not sustain the burst of data at recording start).
+- The recorded file starts with up to the configured number of seconds before Record was pressed. The buffer is kept in whole 1-second chunks (one keyframe interval, GOP 1 s), so the pre-recorded part is between N and N+1 seconds; it is shorter if Live was started less than N seconds before recording.
+- A chapter tag **"Start"** is placed in the video at the moment Record was pressed.
+- Video and audio are both included (audio if audio recording is enabled).
+- The recording timer starts from the length of the pre-recorded part (e.g. 00:10), so it shows the time of the recorded file. Video Time Limit also includes the pre-recorded part, so the file ends at the limit. When the pre-recorded part was not used, the timer starts from 00:00.
+
+### Live screen indicator
+
+While pre-recording is running (not recording), the recording time next to the Record button is shown in **green**: it starts at 00:00 when pre-recording starts, ticks each second and stops at the configured number of seconds (e.g. 00:10). The Record icon does not blink and the LED/tally light are not affected. When Record is pressed, the time turns to normal color and continues from the pre-recorded length. The green time resets to 00:00 when pre-recording restarts (e.g. recording settings changed in Live), and is not shown when pre-recording is not used. The Remote app shows the same green time.
+
+### When pre-recording is not used
+
+- Time Lapse is enabled.
+- Auto Record is enabled.
+- During recording, and when recording is paused and resumed (pre-recording applies only to recording start).
+- No camera signal, or Internal storage is not part of the study, is full, or has video recording disabled.
+- Recording settings changed in a way the pre-recording buffer could not follow; then the recording starts normally without the pre-recorded part.
+- Pre-recording is not used for streaming.
+
+### Resources
+
+Pre-recording runs one additional video encoder in the background while the Live screen is active, and keeps encoded video in memory (e.g. about 40 MB for 15 s at 20 Mbit/s; capped at 192 MB). The microphone is in use while pre-recording with audio is active.
+
 ## WiFi connectivity using USB adapters
 
 Applicable device models: MVR436, MVR450, MVR460, MTR133, MTR156. Not available for MVR435.

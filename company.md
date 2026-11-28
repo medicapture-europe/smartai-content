@@ -259,7 +259,8 @@ Registering MediCapture products is quick and easy:
 * **2026:** \- aiScope demonstration of real-time performance using 3 demo models ready (January).  
   * HL7 worklist input feature added to DICOM package (March).  
   * Patient Information extended to veterinarian patients (March).  
-  * **MTR245** medical touchscreen recorder and **MSP245** medical smart control panel launched (July).
+  * **MTR245** medical touchscreen recorder and **MSP245** medical smart control panel launched (July).  
+  * Pre-recording feature added: recordings start with up to 30 seconds of video buffered before the Record button is pressed (November, FW 261125).
 
 ## **Disinfection & Cleaning Instructions**
 

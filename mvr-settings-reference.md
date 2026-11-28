@@ -30,6 +30,7 @@ Video/Audio
   - On-Screen Tally Light (OTL): Off/On; adjust size by tapping on OTL when it is shown.
   - Hold to record: Off/On.
   - Auto record: Off/On.
+  - Pre-recording: Off, 5, 10, 15, 20, 30 seconds (since FW 261125; not with Auto record or Time lapse).
 
 - Photo Settings
   Photo Settings
