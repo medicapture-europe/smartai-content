@@ -5,9 +5,6 @@
 > Matrix Control UI and its settings, and how it fits into a MediCapture OR integration.
 > Control-protocol (API) details are intentionally excluded; API command documentation is
 > available from MediCapture upon request for system integrators.
->
-> Sources: MVX441 Instructions for Use (firmware V1.10.05 / V1.00.02 and higher) and
-> Matrix Control UI version 261110.
 
 ---
 
@@ -34,7 +31,7 @@ Key characteristics:
 - **Medical device**: non-invasive, active **Class I** medical device (EU MDR 2017/745,
   FDA Class 1). IEC 60601-1 safety, fanless (silent, passive cooling), IP20, equipotential
   bonding pole, medical-grade external power supply.
-- Compact: 270 × 166 × 30 mm, 1.25 kg, white steel housing (RAL9016) with aluminum front.
+- White steel housing (RAL9016) with aluminum front.
 
 **Intended use:** interconnection of medical Class 1 imaging devices with HDMI video
 output or HDMI video input. Not for diagnosis; not for measuring clinical parameters; no
@@ -545,7 +542,6 @@ the MTR/MSP ships pre-activated.
 
 On the website the bundles are offered as **Video Management Solution Pro** and
 **Video Management Solution Lite**. Datasheets can be requested at
-https://medicapture.com/vms/. Availability: medical certifications are complete, and
-VMS is available now (announced September 23, 2026).
+https://medicapture.com/vms/.
 
 ---
