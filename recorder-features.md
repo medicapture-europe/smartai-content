@@ -111,8 +111,9 @@ It's important to note that the device's Serial Number is only printed on the la
 - Segment start/end times can be positioned only on keyframes
   Segment start/end times can be positioned only on keyframes
   
-  - Keyframe: a special type of picture frame stored in a video file, occurring when a drastic change of video picture happens, or periodically approximately every 5 seconds
-  - Granularity of selectable segment start/end times is about 5 seconds
+  - Keyframe: a special type of picture frame stored in a video file, occurring when a drastic change of video picture happens, or periodically at the end of each GOP (Group of Pictures)
+  - Starting from MVR/MTR firmware 261125, the recording GOP size is 1 second (previously 5 seconds): a keyframe occurs approximately every second, so video seek position and edit points are more precise
+  - Granularity of selectable segment start/end times is about 1 second (about 5 seconds for videos recorded with firmware older than 261125)
   - Each tag in the video, created by capturing the still image, also contains a keyframe so that the video cut can be positioned precisely at the tag
 
 - Zooming is impossible in the video editor, and the saved video is in its original resolution
