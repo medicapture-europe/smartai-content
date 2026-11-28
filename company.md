@@ -260,6 +260,7 @@ Registering MediCapture products is quick and easy:
   * HL7 worklist input feature added to DICOM package (March).  
   * Patient Information extended to veterinarian patients (March).  
   * **MTR245** medical touchscreen recorder and **MSP245** medical smart control panel launched (July).  
+  * **Video Management Solutions (VMS)** launched together with the **MVX441** 4×4 medical video matrix: one interface for video routing, recording, archiving and sharing, powered by an MTR touchscreen recorder and the MVX441; offered as VMS Pro and VMS Lite.  
   * Pre-recording feature added: recordings start with up to 30 seconds of video buffered before the Record button is pressed (November, FW 261125).
 
 ## **Disinfection & Cleaning Instructions**
