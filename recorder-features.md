@@ -260,7 +260,7 @@ Available since firmware version FW 250326.
 
 Category: Connectivity. Workflow stage: Settings.
 
-Supported USB WiFi adapters: ASUS USB-AC58.
+Supported USB WiFi adapters: ASUS USB-AC58; D-Link AX18U (supported starting from firmware FW 261125).
 
 Purpose: Enable wireless connectivity for MVR/MTR devices.
 
