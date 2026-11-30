@@ -30,7 +30,7 @@ The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/ref
 
 The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/mvr-remote-ctl-stream.md contains information on MVR/MTR recorders remote access (browser remote configuration, Android Remote App, control MVR/MTR recorder from a tablet or phone, USB tethering), web streaming (FMP4/TCP). 
 
-The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/user_accounts_LDAP.md is about MVR/MTR user accounts, RBAC (local users, password strength and renewal, inactivity timeout, LDAP/LDAPS setup and usage with offline cache), audit trail.
+The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/user_accounts_LDAP.md is about MVR/MTR user accounts, RBAC (local users, password strength and renewal, inactivity timeout, LDAP/LDAPS setup and usage with offline cache), audit trail (entry fields, event categories, filtering, export to USB and to syslog/SIEM over UDP/TCP/TLS, TLS certificate trust, syslog message format for SIEM administrators, erasing).
 
 The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/mvr-reporting.md is about MVR/MTR reporting automation and report presets.
 

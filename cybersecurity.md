@@ -43,7 +43,7 @@ When preparing the network for connection to the MVR/MTR device, the following s
 | PACS servers  | DICOM | To support a broad range of network infrastructures and PACS servers, the device supports DICOM without CMS (Cryptographic Message Syntax) encryption for transporting photo(s), video(s), and report(s) to the PACS server. |
 | Remote control API | TCP/IP, HTTP, HTTPS | Remote control API allows device discovery, and requires authentication for function control. Remote API does not allow any code execution and has no access to the OS. Port 3333 is used for HTTP, and port 3334 is used for HTTPS.
 The remote control is disabled, and ports are closed by default. |
-| Audit log export | Syslog (RFC 5424) over UDP, TCP or TLS | Optional, manual export of the audit log by an Administrator to a syslog server / SIEM. Outbound only; port 514 by default (configurable). |
+| Audit log export | Syslog (RFC 5424) over UDP, TCP or TLS | Optional, manual export of the audit log by an Administrator to a syslog server / SIEM. Outbound only; default port 514 for UDP/TCP, 6514 for TLS (configurable). |
 | Ports |  | There are no other open ports; the device only accepts TCP responses for DICOM, remote control API and replies to ICMP ping requests. |
 
 ## Data at rest and in transit
@@ -142,7 +142,7 @@ Network services are **off by default** to minimize the attack surface and provi
 | DICOM MWL | 104 | TCP | Inbound/Outbound | Disabled by default | Modality Worklist queries for patient data. Client. |
 | Samba/SMB | 445 | TCP | Outbound | Disabled by default | Mapping network drives for automated file storage. Client. |
 | NTP | 123 | UDP | Outbound | Disabled by default | Device initiates requests to external servers for time synchronization. Client. |
-| Syslog | 514 (default, configurable) | UDP, TCP or TLS | Outbound | Used only on manual export | Audit log export to a syslog server / SIEM (RFC 5424). Client. |
+| Syslog | 514 (UDP/TCP), 6514 (TLS); configurable | UDP, TCP or TLS | Outbound | Used only on manual export | Audit log export to a syslog server / SIEM (RFC 5424). Client. |
 
 ---
 # Manufacturer Disclosure Statement for Medical Device Security -- MDS2

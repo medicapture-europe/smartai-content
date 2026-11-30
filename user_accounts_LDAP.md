@@ -49,16 +49,119 @@ The period after which the MVR switches to screen saver mode. Screen saver mode 
 
 ## Security Feature: Audit Trail for MVR and MTR series devices
 
-- Serves two purposes: compliance with specific regulations, and providing better data (log file) for customer support requests.  
-- Records (logs) all critical events in the device and necessary user actions.  
+The Audit Trail is the device's built-in record of what happened on it: who logged in, what was recorded, what was changed, copied, sent or deleted, and which errors occurred. Each event is recorded automatically at the moment it happens. Use it to answer questions like "who changed this setting?", "when was this study recorded and where was it sent?" or "why did an upload fail?".
+
+- Serves two purposes: compliance with security regulations for medical devices that handle patient data, and providing better data (log file) for customer support requests.  
 - The database keeps the last 5,000 events; older events are automatically deleted.  
-- Audit Trail may be accessed from the Advanced Settings screen, Audit Trail Box.  
-- To comply with common security regulations, Advanced Settings should be locked under the admin password, and only one admin user can access Audit Trail.  
-- Access to the Audit Trail is limited to the local user (using device UI) and remote admin through the web configuration interface.  
-- Locally (at the device), the audit log may be filtered, viewed, exported to USB flash, and erased.  
-- From the remote web interface, the audit log can be exported and erased.  
-- Remote App will not provide access to the Audit Trail; however, all actions performed from the remote App will also be logged.  
-- No patient information is saved in the log.
+- Open it from **Settings → Advanced → Audit Trail**. If user accounts are enabled, Advanced Settings need administrator access. To comply with common security regulations, Advanced Settings should be locked under the admin password.  
+- Access to the Audit Trail is limited to the local admin (using the device UI) and a remote admin through the web configuration interface. From the remote web interface, the audit log can be exported and erased.  
+- Remote App does not provide access to the Audit Trail; however, all actions performed from the Remote App are also logged.  
+- **Patient data:** entries can include file and study folder names, which may identify a patient (study folder names contain the Patient ID while the setting "Add Patient ID to study folder name" is On). Treat the Audit Trail and every export of it as confidential.
+
+### What each entry contains
+
+| Field | Meaning |
+|---|---|
+| **ID** | Sequential entry number. A gap in the numbers shows that entries were removed. |
+| **User** | The logged-in user who caused the event, if any |
+| **Date** | Date and time of the event |
+| **Category** | The kind of event (see below) |
+| **Text** | A description of what happened |
+
+Tap an entry to see its full text.
+
+### Categories
+
+| Category | Examples |
+|---|---|
+| **System** | Device start, shutdown and reboot; user log-in and log-out; wrong password attempts; emergency log-in; remote log-in; time changes; firmware updates; activation keys |
+| **Study** | Study start and finish; recording started and stopped; images captured; streaming start and stop; worklist queries |
+| **Archive** | Files copied, deleted or uploaded (PACS, network storage); PDF reports; printing; upload errors |
+| **Settings** | Each settings change (the setting's name and new value); settings backup, restore and reset to defaults |
+| **Maintenance** | Storage formatting; Audit Trail exported, sent or erased |
+| **Error** | Application crashes; storage and network failures; recording problems |
+
+### Viewing and filtering
+
+- By default the newest 100 entries are shown, with the newest at the bottom.  
+- Tap a column header (ID, Date, Category, Text) to sort by it.  
+- Tap the **filter** button to narrow the list. Filters can be combined:  
+  - **By date:** last 3 hours, 24 hours, week or 30 days  
+  - **By amount:** last 100, 500 or 1000 entries  
+  - **By category:** one category  
+- The active filter is shown under the title. Choose **Reset filter** to show everything.
+
+### Exporting
+
+1. Tap the **export** button (or press **Ctrl+E** on a keyboard).  
+2. Choose what to export: **All** (every entry), **Filtered** (only the entries currently shown, if a filter is active) or **Selected** (only the highlighted entry; you can also tap an entry and choose **Export**).  
+3. Choose the destination: **USB flash** or **Syslog / SIEM**.
+
+Every export is itself recorded in the Audit Trail, in the Maintenance category.
+
+#### To a USB flash drive
+
+Insert a USB drive before exporting. The device writes a text file named `MVR-logs-<date-time>.txt` to the root folder of the drive and shows the file name when it finishes. Each line is one entry: number, date and time, user, category and text. The USB export is not encrypted.
+
+#### To a Syslog server / SIEM
+
+Sends the Audit Trail to the organisation's central logging or security monitoring system (SIEM), such as Splunk, Graylog, Elastic, QRadar or rsyslog. The IT or security team provides the server details.
+
+| Setting | Description |
+|---|---|
+| **Server** | Host name or IP address of the syslog server |
+| **Port** | 514 for UDP and TCP, 6514 for TLS. Filled in automatically when the protocol changes, unless a custom port was typed. |
+| **Protocol** | **UDP**, **TCP** or **TLS** |
+
+The choices are remembered for the next export. They are saved when **Export** is tapped; **Cancel** keeps the previous settings.
+
+**Choosing a protocol**
+
+| Protocol | Encrypted | Delivery confirmed | When to use |
+|---|---|---|---|
+| **UDP** | No | No | Only on a trusted network when the server accepts nothing else. Lost messages are not reported. |
+| **TCP** | No | Yes | Trusted internal network |
+| **TLS** | **Yes** | Yes | **Recommended.** Required when the logs leave a trusted network. |
+
+With UDP or TCP the dialog warns that audit data, including user names, travels unencrypted. After a UDP export the result message says "delivery not confirmed", because the device cannot know whether the server received the entries.
+
+**TLS certificates**
+
+With TLS, the device checks that it is talking to the genuine server before sending anything.
+
+- If the server's certificate comes from a public certificate authority, nothing more is needed. The dialog shows **Certificate: system trusted CAs**.  
+- If the organisation uses its own (private) certificate authority or a self-signed certificate, the device must be told to trust it first:  
+  - **Import from USB:** put the certificate file (`.crt`, `.cer`, `.pem` or `.der`) in the root folder of a USB drive and select it. This is the preferred method, because the file comes directly from the administrator. If the file contains several certificates, choose which one to trust.  
+  - **Fetch from server:** the device connects to the server and shows the certificates it presents. Compare the SHA-256 fingerprint shown with the one the SIEM administrator gives before tapping OK. Do not trust a certificate whose fingerprint has not been confirmed.  
+  - **Remove:** go back to the system trusted CAs.  
+- **Which certificate to trust** when offered a choice:  
+  - **Server certificate (recommended):** trusts exactly this one server. It works even when connecting by an IP address that the certificate does not list.  
+  - **Issuing CA:** trusts every server that this CA has signed. The server name or IP address entered must then match the name in the server's certificate.  
+- Trusting or removing a certificate is recorded in the Audit Trail.
+
+**Sending**
+
+The device shows a progress bar while it sends; **Cancel** stops at any time. If the server cannot be reached within about 10 seconds, or rejects the connection, an error message explains why. Common causes:
+
+- wrong host name or port  
+- a firewall blocking the port  
+- a certificate that is not trusted, has expired, or does not match the server name
+
+Export is manual: the selected entries are sent once, when **Export** is tapped. The device does not forward new events to the server continuously.
+
+**For the SIEM administrator**
+
+Entries are sent as standard syslog messages (RFC 5424). Facility is 13 (log audit). Severity is 3 (error) for the Error category and 6 (informational) for all others. The host name is the device serial number, the application name is `MVR`, and the message ID is the category. The original event time is kept. Example:
+
+```
+<110>1 2026-11-30T09:15:02.481Z MVR2401234 MVR - study - #5321 [dr.smith] Study: Recording started: ...
+```
+
+Over TCP each message ends with a line feed. Over TLS, messages use octet counting (RFC 5425). UDP messages are limited to 2048 bytes and TCP/TLS messages to 8192 bytes; longer entries are shortened. The audit log is not sent in the IHE ATNA format.
+
+### Erasing the Audit Trail
+
+The **delete** button erases the entire Audit Trail after confirmation. The erase itself is recorded as the first entry of the new log. Export the Audit Trail first if the organisation's retention policy requires it.
 
 —
 

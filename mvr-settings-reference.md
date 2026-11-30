@@ -239,5 +239,5 @@ Video/Audio
   
   - List of the last 100 events
   - Filter events.
-  - Export audit log to USB.
+  - Export audit log to USB or to a syslog server / SIEM (UDP, TCP or TLS).
   - Erase audit log.
