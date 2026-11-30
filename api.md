@@ -439,6 +439,10 @@ network_user // String
 network_pass // String
 network_domain // String
 network_video_limit // Int; 0 = only images
+syslog_host // String; audit trail export to syslog/SIEM
+syslog_port // Int; default 514
+syslog_protocol // String: UDP, TCP, TLS
+syslog_ca_cert // String; Base64 DER certificate trusted for TLS (instead of system CAs)
 web_config // Boolean
 web_config_pass // String
 institution_name // String
@@ -1070,6 +1074,12 @@ Remove specified stream watcher. The `<id>` is identifier of watcher, which is u
 #### `PUT /api/study/camera/swap`
 Swap camera sources. Cameras are swapped only when both are initialized, 
 and there is no active recording (except of paraller recording, which allows camera swap).
+
+
+#### `PUT /api/study/ui/hide`
+Hide the on-screen live study UI controls, matching the swipe-away gesture (collapses controls to the edge micro-indicator and remembers the hidden state).  
+Useful in non-blocking API access mode to keep the live view unobstructed during an active study; idempotent if the controls are already hidden.  
+If no study is active (or there is no on-screen study UI), this command performs no action and returns `200` with `{}`.
 
 
 ## Study timeline
@@ -2500,6 +2510,21 @@ paths:
       responses:
         '200':
           description: Cameras swapped.
+  /study/ui/hide:
+    put:
+      tags:
+        - Study
+      summary: Hide live study UI controls
+      description: >-
+        Collapses the on-screen live study controls to the edge micro-indicator
+        (matching the swipe-away gesture) and remembers the hidden state.
+        Idempotent when controls are already hidden. If no study is active (or
+        there is no on-screen study UI), performs no action and returns 200.
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: UI hidden, or no action if no on-screen study is active.
   /study/overlays:
     post:
       tags:
