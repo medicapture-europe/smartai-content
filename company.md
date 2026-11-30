@@ -156,6 +156,8 @@ Registering MediCapture products is quick and easy:
 
   You can use the backup function in the Archive to copy studies from the internal storage to a USB storage device before formatting the internal memory.
 
+  Patient information files and reports on the internal storage are encrypted with a device-unique key (firmware released after FW 261125). Encryption does not replace the obligation above. Encrypted patient files cannot be read after a mainboard replacement, so export studies before sending a device for a repair that may replace the mainboard.
+
   If MediCapture determines that personal data or PHI is stored on the device, or if there is only reasonable suspicion that this is the case, the device will be returned at the user's expense, and the user will be instructed to resend the device in the condition described hereinabove.
 * Customer covers inbound shipping costs to MediCapture.
 

@@ -43,18 +43,20 @@ When preparing the network for connection to the MVR/MTR device, the following s
 | PACS servers  | DICOM | To support a broad range of network infrastructures and PACS servers, the device supports DICOM without CMS (Cryptographic Message Syntax) encryption for transporting photo(s), video(s), and report(s) to the PACS server. |
 | Remote control API | TCP/IP, HTTP, HTTPS | Remote control API allows device discovery, and requires authentication for function control. Remote API does not allow any code execution and has no access to the OS. Port 3333 is used for HTTP, and port 3334 is used for HTTPS.
 The remote control is disabled, and ports are closed by default. |
+| Audit log export | Syslog (RFC 5424) over UDP, TCP or TLS | Optional, manual export of the audit log by an Administrator to a syslog server / SIEM. Outbound only; port 514 by default (configurable). |
 | Ports |  | There are no other open ports; the device only accepts TCP responses for DICOM, remote control API and replies to ICMP ping requests. |
 
 ## Data at rest and in transit
 
-The MVR/MTR device uses SQLite3 databases and a JSON file to secure information about the device configurations, users, and network configurations. The SQLite database and JSON file are inaccessible from the GUI, but photos and videos can be exported to a PACS server, Network Storage, or USB Storage. The audit log can be exported to a USB disk. A JSON file with device and network configurations can be backed up to a USB disk. The following exportable data are stored:
+The MVR/MTR device uses SQLite3 databases and a JSON file to secure information about the device configurations, users, and network configurations. The SQLite database and JSON file are inaccessible from the GUI, but photos and videos can be exported to a PACS server, Network Storage, or USB Storage. The audit log can be exported to a USB disk or sent to a syslog server / SIEM. A JSON file with device and network configurations can be backed up to a USB disk. The following exportable data are stored:
 
 | Item at rest | Format | Comments |
 | :---- | :---- | :---- |
 | Image | JPG, PNG | \- |
 | Video | MP4 | H.264 or HEVC compression |
-| Patient info | TXT, JSON, CSV |  |
-| Audit log | TXT | The exported audit log allows users’ activities and system events to be tracked. The Audit log does not contain patient information and can be exported to a USB flash drive by an Administrator. |
+| Patient info | TXT, JSON, CSV | Encrypted on Internal storage (AES-256-GCM, see ePHI encryption at rest below); exported decrypted. |
+| Report | PDF | Encrypted on Internal storage (AES-256-GCM); exported decrypted. |
+| Audit log | TXT | The exported audit log allows users’ activities and system events to be tracked. Entries can include file and study folder names, which may identify a patient (study folder names contain the Patient ID while the setting "Add Patient ID to study folder name" is On). Treat the audit log and its exports as confidential. Only an Administrator can export it, to a USB flash drive or to a syslog server / SIEM. |
 
 Photos and videos can be transferred to a PACS server, USB flash drive, or Network drive.  
 The following formats and protocols are used during the transfer:
@@ -70,6 +72,56 @@ The following formats and protocols are used during the transfer:
 | Patient info | Network drive | TXT, JSON, CSV | SAMBA |
 |  | USB flash drive | TXT, JSON, CSV |  |
 | Audit log | USB flash drive | TXT |  |
+|  | Syslog server / SIEM | Syslog (RFC 5424) | UDP, TCP or TLS |
+
+## ePHI encryption at rest
+
+Applicable device models: MVR435, MVR436, MVR450, MVR460, MTR133, MTR156, MTR245, with firmware released after FW 261125. Earlier firmware does not encrypt patient files.
+
+Patient-identifying files stored on the device's **Internal storage** are encrypted with **AES-256-GCM**, using a **key unique to each device**. The key is derived from a hardware-unique identifier that is not stored on the storage media. It is computed in memory only and is never written to any storage. Encryption is always on and cannot be configured or turned off.
+
+### What is protected
+
+| Data | Protection |
+| :---- | :---- |
+| Patient and study information files | Encrypted (AES-256-GCM) |
+| Report PDFs | Encrypted (AES-256-GCM) |
+| Video file metadata | Patient data is not written into video metadata |
+| Image file metadata | Patient data is not written into image metadata |
+| System (eMMC) storage, including app settings and temporary files | Android file-based encryption |
+
+### Security properties
+
+* **Lost or stolen storage:** an Internal storage drive removed from the device cannot be decrypted on a computer or on another device.  
+* **Integrity:** authenticated encryption is used, so a modified or corrupted file is detected and rejected rather than shown.  
+* **Key handling:** the key is never stored, exported or displayed, and it cannot be changed. It survives factory reset and software updates, so patient data stays readable on the same device.  
+* **No plaintext fallback:** if encryption is not possible, patient data is not written to Internal storage.  
+* **Existing data:** patient files recorded by earlier software versions are encrypted automatically after the update.  
+* **Audit log:** availability of the encryption key, encryption of existing files and decryption failures are recorded in the audit log.
+
+### Setting: "Add Patient ID to study folder name"
+
+Location: **Settings → Study info settings**.
+
+Study folders are named `Date_Time_PatientID_DeviceID`. Folder names cannot be encrypted, so a Patient ID in a folder name is readable on any storage.
+
+| Setting | Folder name | Example |
+| :---- | :---- | :---- |
+| **On** (default) | includes the Patient ID | `20240521_162707_AV35674_20bd4b50` |
+| **Off** | no Patient ID | `20240521_162707_20bd4b50` |
+
+* The default is **On** for compatibility with existing workflows and external tools that rely on the folder name.  
+* While it is On, the settings screen shows a warning: *"Patient ID in folder names is not HIPAA compliant: folder names are not encrypted."*  
+* **For HIPAA compliance, turn this setting Off.** The warning then disappears.  
+* The setting applies to new studies. Existing folders are not renamed.
+
+### Scope and limitations
+
+* **Exports are not encrypted.** Data copied to USB, or sent to a network share, PACS or through the API, is delivered decrypted, because these are user-initiated transfers to systems that must be able to read it. Protection of that data is the responsibility of the receiving system and the transport (e.g. TLS).  
+* **Images and videos** are not encrypted. They may contain patient data only if the user enables the on-image patient overlay, or records in DICOM format.  
+* **Existing folder names** created while the setting above was On keep the Patient ID.  
+* **Previously unencrypted data:** after the update, remnants of old unencrypted files may remain in unused disk space until overwritten. Formatting Internal storage removes them.  
+* **Mainboard replacement:** encrypted patient files cannot be read after the mainboard is replaced. Service procedure: export studies before the replacement.
 
 ---
 # Network Security
@@ -90,6 +142,7 @@ Network services are **off by default** to minimize the attack surface and provi
 | DICOM MWL | 104 | TCP | Inbound/Outbound | Disabled by default | Modality Worklist queries for patient data. Client. |
 | Samba/SMB | 445 | TCP | Outbound | Disabled by default | Mapping network drives for automated file storage. Client. |
 | NTP | 123 | UDP | Outbound | Disabled by default | Device initiates requests to external servers for time synchronization. Client. |
+| Syslog | 514 (default, configurable) | UDP, TCP or TLS | Outbound | Used only on manual export | Audit log export to a syslog server / SIEM (RFC 5424). Client. |
 
 ---
 # Manufacturer Disclosure Statement for Medical Device Security -- MDS2
@@ -101,8 +154,8 @@ DOC-2:Device Description:Medical Video Recorder (with touchscreen)
 DOC-3:Device Model:"MVR435, MVR436, MVR450, MVR460, MTR133, MTR156, MTR245"
 DOC-4:Document ID:MDS2-MVR
 DOC-5:Manufacturer Contact Information:"MediCapture Inc. 2250 Hickory Road, Suite 125, Plymouth Meeting, PA 19462, U.S.A. Tel. 888 922 7887  within the US) Tel. +1 503 445 6935 (outside US)"
-DOC-6:Intended use of device in network-connected environment:"Optional use of NAS to storage recordings, optional obtain worklist from HIS, optional send recordings to PACS", 
-DOC-7:Document Release Date:2026-03-20
+DOC-6:Intended use of device in network-connected environment:"Optional use of NAS to storage recordings, optional obtain worklist from HIS, optional send recordings to PACS, optional export audit log to Syslog/SIEM", 
+DOC-7:Document Release Date:2026-11-30
 DOC-8:Coordinated Vulnerability Disclosure; Does the manufacturer have a vulnerability disclosure program for this device?:Yes, MediCapture discloses vulnerabilities with security risk MEDIUM or higher directly to the affected customers.)
 DOC-9:ISAO: Is the manufacturer part of an Information Sharing and Analysis Organization?:No
 DOC-10:Diagram: Is a network or data flow diagram available that indicates connections to other system components or expected external resources?:Yes, See IFU and Supplementary guides
@@ -138,12 +191,12 @@ MPII-3.10,"Does the device use any other mechanism to transmit, import or export
 
 AUTOMATIC LOGOFF (ALOF) The device's ability to prevent access and misuse by unauthorized users if device is left idle for a period of time.
 ALOF-1,"Can the device be configured to force reauthorization of logged-in user(s) after a predetermined length of inactivity (e.g., auto-logoff, session lock, password protected screen saver)?": Yes
-ALOF-2,Is the length of inactivity time before auto-logoff/screen lock user or administrator configurable?: No
+ALOF-2,Is the length of inactivity time before auto-logoff/screen lock user or administrator configurable?: Yes, Admin: 1–60 min or Never (Settings → Advanced → Security)
 
 AUDIT CONTROLS (AUDT) The ability to reliably audit activity on the device.
 AUDT-1,Can the medical device create additional audit logs or reports beyond standard operating system logs?: Yes
 AUDT-1.1,Does the audit log record a USER ID?: Yes
-AUDT-1.2,Does other personally identifiable information exist in the audit trail?: No,
+AUDT-1.2,Does other personally identifiable information exist in the audit trail?: Yes, Study folder names may include Patient ID (setting, On by default)
 AUDT-2,"Are events recorded in an audit log? If yes, indicate which of the following events are recorded in the audit log:": Yes
 AUDT-2.1,Successful login/logout attempts?: Yes
 AUDT-2.2,Unsuccessful login/logout attempts?: Yes
@@ -152,21 +205,21 @@ AUDT-2.4,Creation/modification/deletion of users?: Yes
 AUDT-2.5,"Presentation of clinical or PII data (e.g. display, print)?": No
 AUDT-2.6,Creation/modification/deletion of data? : Yes
 AUDT-2.7,"Import/export of data from removable media (e.g. USB drive, external hard drive, DVD)?": Yes
-AUDT-2.8,Receipt/transmission of data or commands over a network or point-to-point connection?: No
+AUDT-2.8,Receipt/transmission of data or commands over a network or point-to-point connection?: Yes, PACS/NAS upload, worklist, streaming, remote log-in
 AUDT-2.8.1,Remote or on-site support?: No
 AUDT-2.8.2,Application Programming Interface (API) and similar activity? : Yes
 AUDT-2.9,Emergency access?: Yes
 AUDT-2.10,"Other events (e.g., software updates)?": Yes
-AUDT-2.11,Is the audit capability documented in more detail?: No,
+AUDT-2.11,Is the audit capability documented in more detail?: Yes, Audit Trail user guide
 AUDT-3,Can the owner/operator define or select which events are recorded in the audit log? : No,
-AUDT-4,Is a list of data attributes that are captured in the audit log for an event available?: No
+AUDT-4,Is a list of data attributes that are captured in the audit log for an event available?: Yes, ID, user, date/time, category, text
 AUDT-4.1,Does the audit log record date/time?: Yes
 AUDT-4.1.1,Can date and time be synchronized by Network Time Protocol (NTP) or equivalent time source?: Yes
-AUDT-5,Can audit log content be exported?: Yes
-AUDT-5.1,Via physical media?: Yes
-AUDT-5.2,Via IHE Audit Trail and Node Authentication (ATNA) profile to SIEM?: No
-AUDT-5.3,"Via Other communications (e.g., external service device, mobile applications)?": No
-AUDT-5.4,Are audit logs encrypted in transit or on storage media? : No
+AUDT-5,Can audit log content be exported?: Yes, USB flash drive, Syslog/SIEM
+AUDT-5.1,Via physical media?: Yes, USB flash drive (text file)
+AUDT-5.2,Via IHE Audit Trail and Node Authentication (ATNA) profile to SIEM?: No, Syslog RFC 5424, not ATNA format
+AUDT-5.3,"Via Other communications (e.g., external service device, mobile applications)?": Yes, Syslog/SIEM over UDP, TCP or TLS
+AUDT-5.4,Are audit logs encrypted in transit or on storage media? : Yes, TLS to syslog/SIEM. USB export not encrypted
 AUDT-6,Can audit logs be monitored/reviewed by owner/operator?: Yes,Admin only
 AUDT-7,Are audit logs protected from modification?: Yes
 AUDT-7.1,Are audit logs protected from access? : Yes,Admin only
@@ -235,7 +288,7 @@ EMERGENCY ACCESS (EMRG) The ability of the device user to access personally iden
 EMRG-1,Does the device incorporate an emergency access (i.e. “break-glass”) feature?: Yes
 
 HEALTH DATA INTEGRITY AND AUTHENTICITY (IGAU) How the device ensures that the stored data on the device has not been altered or destroyed in a non-authorized manner and is from the originator.
-IGAU-1,"Does the device provide data integrity checking mechanisms of stored health data (e.g., hash or digital signature)?": No
+IGAU-1,"Does the device provide data integrity checking mechanisms of stored health data (e.g., hash or digital signature)?": Yes, AES-GCM authenticated encryption of patient info and reports
 IGAU-2,"Does the device provide error/failure protection and recovery mechanisms for stored health data (e.g., RAID-5)? ": No
 
 MALWARE DETECTION/PROTECTION (MLDP) "The ability of the device to effectively prevent, detect and remove malicious software (malware)."
@@ -259,7 +312,7 @@ AUTHENTICATION (NAUT) The ability of the device to authenticate communication pa
 NAUT-1,"Does the device provide/support any means of node authentication that assures both the sender and the recipient of data are known to each other and are authorized to receive transferred information (e.g. Web APIs, SMTP, SNMP)?": Yes
 NAUT-2,"Are network access control mechanisms supported (E.g., does the device have an internal firewall, or use a network connection white list)?": No
 NAUT-2.1,Is the firewall ruleset documented and available for review?: N/A
-NAUT-3,Does the device use certificate-based network connection authentication?: No
+NAUT-3,Does the device use certificate-based network connection authentication?: Yes, TLS server certificate verification (syslog/SIEM, web portals)
 
 CONNECTIVITY CAPABILITIES (CONN) All network and removable media connections must be considered in determining appropriate security controls. This section lists connectivity capabilities that may be present on the device.
 CONN-1,Does the device have hardware connectivity capabilities?____
@@ -279,7 +332,7 @@ CONN-4,"Can the device communicate with other systems external to the customer e
 CONN-5,Does the device make or receive API calls?: Yes,"Optional, disabled by default"
 CONN-6,Does the device require an internet connection for its intended use?: No
 CONN-7,Does the device support Transport Layer Security (TLS)?: Yes
-CONN-7.1,Is TLS configurable?: Yes,HTTPS/HTTP
+CONN-7.1,Is TLS configurable?: Yes, HTTPS/HTTP; Syslog UDP/TCP/TLS
 CONN-8,"Does the device provide operator control functionality from a separate device (e.g., telemedicine)?": No
 
 PERSON AUTHENTICATION (PAUT) The ability to configure the device to authenticate users.
@@ -313,7 +366,7 @@ RDMP-3,Does the manufacturer maintain a web page or other source of information 
 RDMP-4,Does the manufacturer have a plan for managing third-party component end-of-life?: No: No end-of-life components
 
 SOFTWARE BILL OF MATERIALS (SBoM) A Software Bill of Material (SBoM) lists all the software components that are incorporated into the device being described for the purpose of operational security planning by the healthcare delivery organization. This section supports controls in the RDMP section.
-SBOM-1,Is the SBoM for this product available?: No
+SBOM-1,Is the SBoM for this product available?: Yes, CycloneDX format
 SBOM-2,Does the SBoM follow a standard or common method in describing software components?: Yes
 SBOM-2.1,Are the software components identified? : Yes
 SBOM-2.2,Are the developers/manufacturers of the software components identified?: Yes
@@ -354,20 +407,20 @@ SGUD-3.1,Can the owner/operator manage password control for all accounts?: Yes
 SGUD-4,Does the product include documentation on recommended compensating controls for the device?: No
 
 HEALTH DATA STORAGE CONFIDENTIALITY (STCF) The ability of the device to ensure unauthorized access does not compromise the integrity and confidentiality of personally identifiable information stored on the device or removable media.
-STCF-1,Can the device encrypt data at rest? : No
-STCF-1.1,Is all data encrypted or otherwise protected?: N/A,
-STCF-1.2,Is the data encryption capability configured by default? : N/A,
-STCF-1.3,Are instructions available to the customer to configure encryption?: N/A,
-STCF-2,Can the encryption keys be changed or configured?: No
+STCF-1,Can the device encrypt data at rest? : Yes, AES-256-GCM, device-unique key
+STCF-1.1,Is all data encrypted or otherwise protected?: No, Patient info and reports encrypted; images/videos and folder names not
+STCF-1.2,Is the data encryption capability configured by default? : Yes, Always on
+STCF-1.3,Are instructions available to the customer to configure encryption?: N/A, Not configurable
+STCF-2,Can the encryption keys be changed or configured?: No, Device-unique key, never stored
 STCF-3,Is the data stored in a database located on the device? : No
 STCF-4,Is the data stored in a database external to the device?: No
 
 TRANSMISSION CONFIDENTIALITY (TXCF) The ability of the device to ensure the confidentiality of transmitted personally identifiable information.
 TXCF-1,Can personally identifiable information be transmitted only via a point-to-point dedicated cable?: No
-TXCF-2,Is personally identifiable information encrypted prior to transmission via a network or removable media? : Yes
+TXCF-2,Is personally identifiable information encrypted prior to transmission via a network or removable media? : No, TLS optional (syslog, HTTPS); USB, NAS, PACS exports not encrypted
 TXCF-2.1,"If data is not encrypted by default, can the customer configure encryption options?": No
 TXCF-3,Is personally identifiable information transmission restricted to a fixed list of network destinations?: Yes
-TXCF-4,Are connections limited to authenticated systems?: No
+TXCF-4,Are connections limited to authenticated systems?: Yes
 TXCF-5,"Are secure transmission methods supported/implemented (DICOM, HL7, IEEE 11073)?": Yes
 
 TRANSMISSION INTEGRITY (TXIG) The ability of the device to ensure the integrity of transmitted data.
@@ -396,7 +449,8 @@ The MTR recorder uses a proprietary hardened operating system designed for maxim
 - Closed System: There is no direct access to the OS, no "IT administrator" shell, and no ability to install third-party software.
 - Read-Only Partitions: System partitions are read-only. The device boots fresh in "factory mode" every time, retaining only user-defined settings.
 - Boot Security: The system uses an encrypted bootloader signed with a proprietary key, rejecting any unauthorized or unsigned firmware.
-- Audit Trail: The MTR recorder maintains a log of the last 5,000 critical events and user actions for regulatory compliance.
+- Audit Trail: The MTR recorder maintains a log of the last 5,000 critical events and user actions for regulatory compliance. An Administrator can export it to a USB flash drive or send it to a syslog server / SIEM.
+- ePHI Encryption at Rest: patient information files and report PDFs on Internal storage are encrypted with AES-256-GCM and a device-unique key (see ePHI encryption at rest above).
 
 ## Network Security
 

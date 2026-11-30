@@ -58,7 +58,7 @@ How to select a "good quality" USB flash drive? The quality level of the USB fla
 
 ### Folder names for MVR and MTR series devices
 
-Folders are named chronologically after CASE numbers CASE0001, CASE0002, etc. If you want the folder to be named using Study date, time, and patient ID, enable the option "Stamp folder names." Since the MVR435 model, the folder name is always time-stamped and contains DeviceID; personal patient data in the folder name is optional and can be enabled in the Settings menu. It is recommended that patient data be avoided in folder names to reduce the possibility of personal data leakage.
+Folders are named chronologically after CASE numbers CASE0001, CASE0002, etc. If you want the folder to be named using Study date, time, and patient ID, enable the option "Stamp folder names." Since the MVR435 model, the folder name is always time-stamped and contains DeviceID, and includes the Patient ID when one is entered. It is recommended that patient data be avoided in folder names to reduce the possibility of personal data leakage. In firmware released after FW 261125, the Patient ID can be left out with the setting **"Add Patient ID to study folder name"** in **Settings → Study info settings**. It is On by default and shows a warning that Patient ID in folder names is not HIPAA compliant, because folder names are not encrypted (patient information files and reports on Internal storage are encrypted). For HIPAA compliance, turn it Off.
 
 ## Internal Storage of MVR and MTR series devices: Rules for automatic cleaning
 

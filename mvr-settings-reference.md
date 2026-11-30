@@ -55,6 +55,7 @@ Video/Audio
   - Patient Info selection: Off, Human, Veterinarian
   - Auto start of Study: Off/On.
   - Worklist search and worklist server setup.
+  - Add Patient ID to study folder name: On (default)/Off. While On, a warning shows that Patient ID in folder names is not HIPAA compliant because folder names are not encrypted. Turn Off for HIPAA compliance.
 
 - Device Info
   Device Info

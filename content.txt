@@ -26,7 +26,7 @@ The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/ref
 
 The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/errors.md is a MVR/MTR recorders support reference explaining every user-visible error, warning, and failure message the MVR/MTR recorder app can show, organized by area (Authentication & Login, USB & Storage, File Operations, Recording & Camera, Printing, Network/PACS/DICOM, Firmware/Updates, Feature Conflict/Configuration Warnings, Generic/Catch-all, and Hardcoded/non-localized messages). For each message it gives the resource id or source file, what it means, common causes, and how to fix or prevent it, plus a suggested triage script for support to diagnose tickets from the on-screen message alone.
 
-The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/MVR-File-Naming-Rules.md contains MVR/MTR recorders folder/file naming conventions for MVR and MTR recorders.
+The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/MVR-File-Naming-Rules.md contains MVR/MTR recorders folder/file naming conventions for MVR and MTR recorders, including the "Add Patient ID to study folder name" setting and HIPAA compliance.
 
 The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/mvr-remote-ctl-stream.md contains information on MVR/MTR recorders remote access (browser remote configuration, Android Remote App, control MVR/MTR recorder from a tablet or phone, USB tethering), web streaming (FMP4/TCP). 
 
@@ -34,7 +34,7 @@ The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/ref
 
 The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/mvr-reporting.md is about MVR/MTR reporting automation and report presets.
 
-The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/cybersecurity.md: MVR/MTR cybersecurity info regarding OS hardening/firmware model, list of network ports, MDS2 statement, Network Security, OS Protection and Malware Prevention, kiosk mode, noexec, read-only partitions, boot security, audit trail.
+The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/cybersecurity.md: MVR/MTR cybersecurity info regarding OS hardening/firmware model, list of network ports, data at rest and in transit, ePHI encryption at rest (AES-256-GCM, device-unique key, encrypted patient info and report PDFs, what is not encrypted, HIPAA and Patient ID in folder names), MDS2 statement, Network Security, OS Protection and Malware Prevention, kiosk mode, noexec, read-only partitions, boot security, audit trail.
 
 The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/auto_accession_number.md describes the method of the Unique Accession Number generation for MVR/MTR recorders.
 
