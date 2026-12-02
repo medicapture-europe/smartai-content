@@ -16,7 +16,7 @@ MediCapture was founded in 2002 and provides medical imaging solutions for healt
 
 **"Medical Imaging Made Easy"**
 
-"Medical Imaging Made Easy" is our company’s commitment to delivering user-friendly, efficient, and high-quality medical imaging solutions at affordable prices. Our products are completely self-sufficient and ready to use straight out of the box—allowing clinicians to record, edit, and generate or print reports directly on the device without external PCs or servers. Designed for an intuitive, seamless workflow, our systems adapt effortlessly from a simple plug-and-play setup in a small medical office to step-by-step enterprise integration with DICOM, PACS, HL7, LDAP, NAS, streaming, and content management across major hospital networks.
+"Medical Imaging Made Easy" is our company’s commitment to delivering user-friendly, efficient, and high-quality medical imaging solutions at affordable prices. Our products are completely self-sufficient and ready to use straight out of the box—easily connecting to any medical camera and allowing clinicians to record, edit, and generate or print reports directly on the device without external PCs or servers. Furthermore, recordings can be reviewed on any PC without the need for special tools, viewers, or converters. Designed for an intuitive, seamless workflow, our systems adapt effortlessly from a simple plug-and-play setup in a small medical office to step-by-step enterprise integration with DICOM, PACS, HL7, LDAP, NAS, streaming, and content management across major hospital networks.
 
 ### **Global Reach**
 
