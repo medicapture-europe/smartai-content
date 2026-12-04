@@ -147,9 +147,9 @@ Setup "Send to NAS" options on Archive Settings / Export screen:
 
 - In the Export settings screen, select Export to NAS to enable this feature.
 
-## Sharing the Internal Storage of MVR and MTR series device over network
+## Sharing the Internal Storage over network (SAMBA server) – MVR409 and MVR420 only
 
-This feature enables SAMBA server on MVR device and allows access to the Internal Storage from remote PC. Sharing the Internal Storage is not available for MVR400 (MVR Lite) and MVR435. From the Settings / Advanced/ Storage Rules screen: Tap on Share Internal Storage to enable it; enter password. Address to connect to the internal storage from remote PC will be displayed. Restart MVR device by power off/on after changes been made. From the remote PC point file explorer to the MVR access point, ex: "\\192.168.2.125\storage"; enter credentials: user name: "root" and password for Sharing Internal Storage. Internal Storage of MVR device will appear as folder in PC file explorer.
+This feature enables a SAMBA server on the MVR device and allows access to the Internal Storage from a remote PC. **Applies to MVR409 (MVR Pro) and MVR420 (MVR) only.** The other models, including MVR400 (MVR Lite), MVR435, MVR436, MVR450, MVR460 and all MTR models (MTR133, MTR156, MTR245W), do **not** have a SAMBA server on the device and cannot share their Internal Storage over the network; on these models use Send to NAS / Export to NAS, export to PACS, or Internal Storage Backup to USB instead. On MVR409 and MVR420: from the Settings / Advanced/ Storage Rules screen: Tap on Share Internal Storage to enable it; enter password. Address to connect to the internal storage from remote PC will be displayed. Restart MVR device by power off/on after changes been made. From the remote PC point file explorer to the MVR access point, ex: "\\192.168.2.125\storage"; enter credentials: user name: "root" and password for Sharing Internal Storage. Internal Storage of MVR device will appear as folder in PC file explorer.
 
 ## How to delete recordings?
 

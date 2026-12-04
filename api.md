@@ -470,7 +470,7 @@ report_page_size // String
 report_footer_text // String
 language // String
 audio_volume // Int 0..100 inverted; 0 = maximal volume
-samba_server_enabled // Boolean
+samba_server_enabled // Boolean; SAMBA server (Share Internal Storage) exists on MVR409 and MVR420 only
 samba_server_password // String
 samba_server_workgroup // String
 paid_features // json
