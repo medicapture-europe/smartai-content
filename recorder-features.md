@@ -13,7 +13,10 @@
 - Automatic Video Repair (AVR), ensuring that videos are not lost if the recorder loses power or when a USB stick is accidentally removed during a recording session.
 - USB Storage Disablement feature for health care facilities with the restricted use of removable storage
 - User management.
-- Remote control over RS232 using a USB-to-RS232 adapter (not included).
+- Remote control over RS232 using a USB-to-RS232 adapter (not included), or via HTTP/HTTPS REST API, 3.5 mm NO contact triggers (footswitches or compatible camera buttons), and USB keyboard shortcuts.
+- Audio-video synchronization: maintains synchronized audio and video streams throughout recorded video.
+- Custom and external data overlays: supported over the MVR HTTP/RS232 API (text and image overlays drawn on live preview and burned into recorded images/videos).
+- Non-interfering clinical capture: connects via the camera/processor's secondary output (or 12G-SDI loop-through on MVR450/MVR460) without using or interfering with the primary clinical display.
 - No measurement features, no calibration is required.
 
 ### Traceability of the Recordings
@@ -43,6 +46,7 @@ It's important to note that the device's Serial Number is only printed on the la
   Select the color range to "extended" to match a specific camera. When not sure, keep "normal."
   
   - Technically, the extended range means 0-255, while the normal range is 16-234 for the 8-bits colors
+  - Color depth & chroma: 10-bit / 4:2:2 video signals are accepted on input; video is recorded in 8-bit (H.264 or HEVC codecs, Normal or Super quality presets)
 
 ### Network Features of MVR and MTR series devices
 

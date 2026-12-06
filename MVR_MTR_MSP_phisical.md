@@ -42,7 +42,10 @@ MVR400, MVR409, MVR420, MVR435, MVR450, MVR460 body color is silver grey. MVR436
 - **Standard content of the Package Box** (included accessories): recorder device, USB flash drive (except for MTR models), HDMI cable 2 meters (typically included with other/MVR recorders; MTR models include only the 8 m HOVC instead, no 2 m HDMI cable), Split Remote Cable Adapter, Power Cord, 4 Rubber Feet, User Guide (English), DVI-to-HDMI (HDMI to DVI) adapter (for connecting DVI medical cameras);
 - **8 m HOVC (Hybrid Optical Video Cable, MTR series):** Instead of a 2 m HDMI cable (not included with MTR models), MTR models (`MTR133`, `MTR156`, `MTR245`/`MTR245W`) include only a long-length **8-meter HOVC (Hybrid Optical Video Cable)** because MTR units are **VESA-mounted** (`VESA75`/`VESA100`) and can be placed on an operating room **boom** or **multi-joint arm** far from the camera source. **Directional cable note:** HOVC has clearly marked **Source** (camera/video-source end) and **Sink** (display / MTR `HDMI IN` end) connectors; reversing **Source** and **Sink** results in no video signal.
 - **USB ports at rear panel**: 2x USB3.0 type A, for USB storage or HID devices, maximum combined output power 5V 2A;
-- **Remote port at rear panel**: Port type: 3-pin 3.5 mm phone jack. Port functions: triggers for image capturing and video recording, footswitches or normally-open switch contacts; use Split Remote Cable Adapter (included) to connect 2 foot pedals.;
+- **Remote port at rear panel**: Port type: 3-pin 3.5 mm phone jack. Port functions: triggers for image capturing and video recording from footswitches, compatible camera head/processor buttons, or normally-open (NO) switch contacts; use Split Remote Cable Adapter (included) to connect 2 foot pedals or dual triggers.;
+- **Non-interfering clinical capture**: Yes — connects to the camera processor's secondary/recording video output (or via 12G-SDI loop-through on `MVR450`/`MVR460`) without using or interfering with the primary surgical/clinical display;
+- **Color depth & chroma recording**: 10-bit / 4:2:2 video signals are accepted on input; recorded video is encoded in 8-bit;
+- **Audio-video synchronization**: Yes — maintains synchronization between recorded audio and video streams throughout recording;
 - **HDMI output port at rear panel**: Port type: HDMI-A. Port function: video output for the user interface operation and recordings review. Supports connected HDMI monitors with the resolution up to 4K UHD 3840x2160.;
 - **Restrictions of Use**: Diagnostic purposes, life support purposes, radiological images, digital mammography;
 - **User Qualification**: Healthcare professionals with corresponding specialized qualifications;
@@ -51,11 +54,14 @@ MVR400, MVR409, MVR420, MVR435, MVR450, MVR460 body color is silver grey. MVR436
 - **Direct Contact with Patient**: None;
 - **Clean and Disinfection Method**: Soft cloth moistened with ethanol 75%;
 - **Quality Management Standard**: ISO 13485;
+- **Country of manufacture**: Taiwan;
+- **IFU (Instructions for Use) languages**: English, French, German, Italian, Spanish, Dutch, Chinese Simplified, Chinese Traditional (printed User Guide included in the box is English);
 - **Package box material**: carton;
 - **Master pack material**: carton;
 - **Disposal Method**: Use local regulations for proper disposal;
 - **Product life time**: 3 years;
 - **Product shelf life**: 3 years;
+- **Long-term availability & lifecycle**: Yes — MediCapture maintains multi-year commercial availability and firmware support across its recorder platforms and provides expected availability and lifecycle information upon request;
 - **Contra Indications and side effects**: unknown;
 - **Special maintenance requirements**: none;
 - **Calibration requirements**: none;

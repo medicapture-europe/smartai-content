@@ -166,6 +166,8 @@ Registering MediCapture products is quick and easy:
 * **Product Grade:** Medical grade with complete certifications for demanding operating room environments.  
 * **Certifications:** US FDA, EU MDR, UKCA, and health authorities in other countries.  
 * **Quality Management Standard (QMS):** ISO 13485\.  
+* **Country of Manufacture:** Taiwan.  
+* **IFU (Instructions for Use) Languages:** English, French, German, Italian, Spanish, Dutch, Chinese Simplified, Chinese Traditional.  
 * **Restrictions of Use:** Diagnostic purposes, life support purposes, radiological images, digital mammography.  
 * **User Qualification:** Healthcare professionals with corresponding specialized qualifications.  
 * **Intended Use Environment:** Indoor, professional healthcare or clinical environment.  
@@ -174,6 +176,7 @@ Registering MediCapture products is quick and easy:
 * **Clean and Disinfection Method:** Soft cloth moistened with ethanol 75%.  
 * **Device Disposal Method:** Follow local regulations for proper electronic/medical device disposal.  
 * **Product Lifetime / Shelf Life:** 3 years / 3 years.  
+* **Long-Term Availability & Lifecycle Support:** Yes; MediCapture provides expected availability and lifecycle information upon request, with multi-year platform availability and firmware updates.  
 * **Contraindications and Side Effects:** Unknown.  
 * **Special Maintenance/Calibration/Hygienic Precautions:** None required.  
 * **Consumable Materials or Components:** None.  
