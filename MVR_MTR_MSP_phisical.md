@@ -39,7 +39,7 @@ MVR400, MVR409, MVR420, MVR435, MVR450, MVR460 body color is silver grey. MVR436
 - **Other certification and compliance standards**: IEC 61140:2016, (2014/35/EU) Low Voltage Directive, UKCA;
 - **Data protection**: Medicapture has not access to stored data and to PHI (Protected Health Information);
 - **Operation noise**: silent, fanless;
-- **Standard content of the Package Box** (included accessories): recorder device, USB flash drive (except for MTR models), HDMI cable 2 meters, Split Remote Cable Adapter, Power Cord, 4 Rubber Feet, User Guide (English), HDMI to DVI adapter;
+- **Standard content of the Package Box** (included accessories): recorder device, USB flash drive (except for MTR models), HDMI cable 2 meters, Split Remote Cable Adapter, Power Cord, 4 Rubber Feet, User Guide (English), DVI-to-HDMI (HDMI to DVI) adapter (for connecting DVI medical cameras);
 - **USB ports at rear panel**: 2x USB3.0 type A, for USB storage or HID devices, maximum combined output power 5V 2A;
 - **Remote port at rear panel**: Port type: 3-pin 3.5 mm phone jack. Port functions: triggers for image capturing and video recording, footswitches or normally-open switch contacts; use Split Remote Cable Adapter (included) to connect 2 foot pedals.;
 - **HDMI output port at rear panel**: Port type: HDMI-A. Port function: video output for the user interface operation and recordings review. Supports connected HDMI monitors with the resolution up to 4K UHD 3840x2160.;
