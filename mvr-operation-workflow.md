@@ -176,7 +176,7 @@ Streaming allows external viewers to watch live studies with high quality and lo
 
 ## Finish the Study
 
-Tap on the Back icon to Finish the current Study. The confirmation dialogue will show options to return to Study or Review recordings before the Study Finish. The finish of the Study may trigger the automatic export of recordings and the printing of the auto-generated report. The Review feature provides an opportunity to ensure that all necessary events have been captured and to edit, annotate, or delete recordings before the automatic export and reporting. The Archive function allows you to add more recordings to the Study after it has been closed. In Archive, navigate to the Study folder, open it, and tap the Append button.
+Tap on the Back icon to Finish the current Study. The confirmation dialogue will show options to return to Study or Review recordings before the Study Finish. The finish of the Study may trigger the automatic export of recordings and the printing or PDF saving of the auto-generated report (or printing of remaining pages when **Instant print** is enabled, since full pages print automatically during the Study as images are captured). The Review feature provides an opportunity to ensure that all necessary events have been captured and to edit, annotate, or delete recordings before the automatic export and reporting. The Archive function allows you to add more recordings to the Study after it has been closed. In Archive, navigate to the Study folder, open it, and tap the Append button.
 
 ## Study Timeline
 
@@ -262,39 +262,34 @@ For now, the timeline is best understood as **supplementary annotation data**: a
   - Snapshots from Video.
   - Video trimming and splitting, multi-video merging; edited video is saved in a separate file.
 
-- In Report Edit mode, you can finalize and customize the medical report before saving it as a PDF or printing it. The following features and customization options are available:
-  In Report Edit mode, you can finalize and customize the medical report before saving it as a PDF or printing it. The following features and customization options are available:
+- In Report Edit mode, you can finalize and customize the medical report before saving it as a PDF or printing it. Changes to orientation, layout, page size, and mode are remembered as the new defaults, while notes edited on the Report screen apply to the current report only. The following features and customization options are available:
   
-  - Layout and view options: orientation & grid.
+  - Layout and view options: orientation (Portrait or Landscape), layout (images per page `1–9` or images per row `2–6`, default `4 per row` Portrait), and page size (ISO A4, Letter, ISO A3, ISO A5, ISO A6, 100 x 148 mm Hagaki).
   
   - Reporting modes:
-    Reporting modes:
     
     - Default: Includes all patient information, study details, and selected images.
-    - Anonymize: Automatically hides all patient-identifiable information (Name, ID, DOB) for privacy-compliant sharing.
-    - Only Images: Generates a clean layout containing only the captured visuals, without text.
+    - Anonymize: Excludes all patient information for privacy-compliant sharing.
+    - Only Images: Generates a clean layout containing only the captured visuals, without text, file names, or dates.
   
-  - Report Notes: You can add or edit clinical observations in the "Report Notes" section. This field supports Markdown formatting for professional text styling.
+  - Report Notes: You can add or edit clinical observations in **Notes before images** (first page, between study info and images) and **Notes after images**. Both fields support Markdown formatting for professional text styling.
   
   - Branding and Sign-off:
-    Branding and Sign-off:
     
-    - Institutional Branding: The report automatically includes the Hospital Name, Department, and Location as configured in our system settings.
+    - Institutional Branding: The report automatically includes the Hospital Name, Department, and Location as configured in system settings (`Settings ➤ System ➤ Patient info`). **Study info on first page only** can be enabled so pages 2+ show a single summary line instead of repeating the full header table.
     
     - Custom Graphics:
-      Custom Graphics:
       
-      - Header Image: Displays your facility's logo at the top of the report.
-      - End Image: Allows you to include a digital signature or an institutional stamp at the bottom of the document.
+      - Header Image: Displays your facility's logo at the top of the first page (uploaded from USB root folder or Remote Configuration; shown whole, up to half of the first page).
+      - End Image: Allows you to include a digital signature or an institutional stamp at the bottom of the document (printed at natural size and never enlarged; moves to a new page if it does not fit).
   
   - Finalization Actions:
-    Finalization Actions:
     
     - Save to PDF: Generates a high-quality PDF file and saves it directly into the current study folder on the internal or USB storage.
-    - Print: Sends the formatted report to a compatible connected printer.
-    - Preview: Allows you to scroll through the pages of the report to verify the layout and content before finalizing.
+    - Print: Sends the formatted report to a compatible connected network printer.
+    - Preview: Allows you to scroll horizontally through the pages of the report (or tap a page for full-screen zoom) to verify the layout and content before finalizing.
   
-  - Report customization is available in Settings ➤ Archive ➤ Report Settings. Available options are a custom header image (hospital logo), default Notes text, a custom footer text, and a footer image (signature). Text can be structured using Markdown formatting.
+  - Report customization is available in `Settings ➤ Archive ➤ Report Settings`, from the top-right **Report settings** button on the Report screen, or via the **Remote Configuration** web page. Available options are a custom header image (hospital logo), end image (signature/stamp), custom footer text, default notes before images, default notes text (after images), page size, orientation, layout, study info on first page only, and auto reporting (`Disabled`, `Print`, `PDF`, `Instant print`). Text fields support Markdown formatting.
   
   - Note: To enable printing, ask your IT administrator to connect a network printer and configure the printer properties.
 

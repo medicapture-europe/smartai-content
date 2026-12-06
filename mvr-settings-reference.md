@@ -119,10 +119,13 @@ Video/Audio
   - Header image selection (hospital logo).
   - Image at the end of the report (signature, stamp).
   - Footer text.
-  - Notes text.
-  - Page layout.
+  - Notes before images.
+  - Notes text (after images).
   - Page size.
-  - Auto reporting: Disable, Print, PDF.
+  - Orientation: Portrait, Landscape.
+  - Layout: Per page (1–9) or Per row (2–6, default 4 per row).
+  - Study info on first page only.
+  - Auto reporting: Disabled, Print, PDF, Instant print.
     Advanced
 
 - Connections

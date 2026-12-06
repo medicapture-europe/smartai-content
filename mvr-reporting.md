@@ -1,89 +1,182 @@
-# Automation Reporting Feature
+# Reporting and Automation Reporting
 
-The Automation Reporting feature is available on all MediCapture MVR and MTR device models. The recommended firmware version is FW 250924 or newer.
+Applicable to all MediCapture **MVR** and **MTR** medical video recorders.
+Firmware version: **261207 or newer**.
+*Note: Older firmware versions (FW 250924+) support basic Automation Reporting, but may lack newer options such as images-per-row layouts, notes before images, "Study info on first page only", and Instant print.*
 
-## 1. Report Description
+A report is a printable document (**PDF** or **paper**) of a study containing the study information, selected images with their notes and annotations, custom report notes, a signature/stamp image, and a footer. Reports can be created manually on the **Report** screen, or automatically via **Auto reporting** (at the end of a study, or page-by-page during the study with **Instant print**).
 
-### Report Structure
+---
 
-- Report Header Image (Present only on the first page).
-- Institution Name and Location.
-- Device Name, Model, Device ID, and Firmware Version of the device used to create the report.
-- Patient Last and First name.
-- Patient ID Number.
-- Patient Gender.
-- Patient Birth Date.
-- Performing Physician.
-- Study/Series Description.
-- Case Folder Name (unique name constructed of the time stamp and Device ID).
-- Report Creation Date.
-- Current/Total Number of Report Pages.
-- Image File Name.
-- Image Captured Date.
-- Image Notes. Created in Image Review.
-- Image to Report. Annotation was done in Image Review.
-- Report Notes. Ending notes. Written using Markdown.
-- Institution Stamp or Physician Signature.
-- Footer Text (present at the bottom of every page).
-  The header table (items 2-12) will be displayed on every page to ensure traceability and prevent pages from being mixed up.
+## 1. Report Description and Structure
 
-## 2. Creating a Report
+Every generated report can include the following elements:
 
-To generate a new report, follow these steps:
+1. **Report Header Image** (first page only) — e.g., institution logo. Shown whole (never cropped) and takes at most half of the first page.
+2. **Institution Name and Location** (configured under **Settings > System > Patient info**).
+3. **Device Name, Model, Device ID, and Firmware Version** of the recorder used to create the report.
+4. **Patient Last and First Name**.
+5. **Patient ID Number**.
+6. **Patient Gender**.
+7. **Patient Birth Date**.
+8. **Performing Physician**.
+9. **Study / Series Description**.
+10. **Case Folder Name** (unique name constructed from the timestamp and Device ID).
+11. **Report Creation Date**.
+12. **Current / Total Number of Report Pages**.
+13. **Notes before images** — custom Markdown text placed on the first page between the study information and the images.
+14. **Image File Name**.
+15. **Image Captured Date**.
+16. **Image Notes** — added in **Review → Notes** (up to 4 lines shown; longer notes are shortened).
+17. **Image Annotations** — annotations applied to the image in Image Review.
+18. **Report Notes (after images)** — ending notes (e.g., findings or diagnosis), written in Markdown.
+19. **Image at the end of report** — institution stamp or physician signature placed after the ending notes.
+20. **Footer Text** — Markdown text placed at the bottom left of every page.
 
-- Go to the Archive and find the case folder you wish to use.
+### How Pages Are Laid Out
 
-- Open the folder and select the images you want to include in the report. You can choose any number of images before or after entering the Report screen. You must select at least one image to create a report.
+- **First page:** Header image, full study/header information (items 2–12), **Notes before images**, then images.
+- **Following pages:**
+  - When **Study info on first page only** is **Off**: the full header table (items 2–12) repeats on every page to ensure traceability and prevent pages from being mixed up.
+  - When **Study info on first page only** is **On**: pages 2 and later show a single summary line (study, patient, ID, date, page number) instead of repeating the full study information.
+- **Last page:** Remaining images, **Notes after images**, then the signature/stamp image.
+- **Every page:** Footer text at the bottom left.
+- Long notes continue onto the next page automatically.
+- If the notes after the images need room, the last row of images may be slightly smaller so that the notes can follow on the same page.
+- The **PDF**, **printout**, and **preview** always have the exact same page layout and breaks.
 
-- Press the "Report" button.
+---
 
-- Adjust the general report settings as needed.
+## 2. Making a Report
 
-- Click "Save" to save the report as a PDF in the same folder, or click "Print" to send it directly to a connected printer.
-  Click "Save" to save the report as a PDF in the same folder, or click "Print" to send it directly to a connected printer.
-  
-  - Note: To exit the print menu, either swipe left on the screen or choose "Cancel Print" and then press the "<" arrow button.
+1. Open the study:
+   - From **Review** (images of the current or selected study), tap **Report**, or
+   - In **Archive**, select a study folder and tap **Report** (includes the images in the selected study folder).
+2. The **Report** screen shows a live preview of the report pages and, at the bottom, the study's images.
+3. Choose which images go into the report by tapping thumbnails to include or exclude them (you must select **at least one image** to create a report). Tap **All / None** to select or clear all images.
+4. Adjust report options on the right-hand panel if needed:
+   - **Orientation:** **Portrait** or **Landscape**.
+   - **Layout:** Choose **Per page** (fixed grid) or **Per row** (see [Section 3](#3-layouts)).
+   - **Page size:** Select a standardized paper size — **ISO A4**, **Letter**, **ISO A3**, **ISO A5**, **ISO A6**, or **100 x 148 mm (Hagaki)**.
+   - **Mode:**
+     - **Default:** Standard report with all study/patient information and images.
+     - **Anonymize:** Excludes all patient information.
+     - **Only images:** Contains only the images, with no study information, file names, or dates.
+   - **Notes:** Edit the notes text for this report (**Notes before images** or **Notes after images**).
+5. Tap **Save** to save the report as a PDF into the study folder, or tap **Print** to send it directly to a connected network printer.
+   - *Note:* In the updated print spooler, tap **Cancel** directly if you need to cancel printing.
 
-- Alternatively, in Archive mode, tap on the Report button to create a report that includes all images in the selected study folder.
+**Settings persistence on the Report screen:**
+- Changes to **Orientation**, **Layout**, **Page size**, and **Mode** made on the Report screen are **remembered as the new defaults** for future reports.
+- **Notes** edited on the Report screen apply to the **current report only**.
 
-## 3. Report Customization
+### Browsing the Preview
 
-You can customize the appearance of your reports using a variety of settings.
+- Drag the pages left or right; they scroll freely so you can view two pages side by side. The arrow buttons move one page at a time, and the page counter shows the page nearest the center.
+- Thumbnails belonging to the currently centered page are highlighted.
+- Tap a page to open it full-screen. In full-screen view, zoom in using pinch, double-tap, or the zoom buttons, and turn pages by **swiping left/right** or using the arrow buttons.
 
-### General Settings
+---
 
-These settings are adjusted after you enter the "Report" screen and apply to the current report you are creating.
+## 3. Layouts
 
-- Page Layout: Choose the page orientation and the number of images per page.
-  Page Layout: Choose the page orientation and the number of images per page.
-  
-  - Portrait: 1, 2, 3, 6 (2 x 3), or 8 (2 x 4) images per page.
-  - Landscape: 1, 4 (2 x 2), or 9 (3 x 3) images per page.
+### Images per Page (`1, 2, 3, 4, 6, 8, 9`)
 
-- Page Size: Select a standardized size for your report and printing (e.g., ISO A4, Letter, ISO A3, ISO A5, ISO A6, or 100 x 148 mm (Hagaki).
+Every page holds the same fixed grid of images for a uniform, predictable layout:
 
-- Mode: Choose one of three modes:
-  Mode: Choose one of three modes:
-  
-  - Default: Standard report with all information.
-  - Anonymize: Excludes all patient information.
-  - Only images: The report contains only images with no accompanying text.
+| Per page | Portrait | Landscape |
+|---|---|---|
+| **1** | 1 × 1 | 1 × 1 |
+| **2** | 1 column, 2 rows | 2 columns, 1 row |
+| **3** | 1 column, 3 rows | 3 columns, 1 row |
+| **4** | 2 × 2 | 2 × 2 |
+| **6** | 2 columns, 3 rows | 3 columns, 2 rows |
+| **8** | 2 columns, 4 rows | 4 columns, 2 rows |
+| **9** | 3 × 3 | 3 × 3 |
 
-- Notes: Add or adjust existing notes in Markdown format. These notes will appear at the end of the report after the images (item 17).
+With wide images (e.g., 16:9), image frames are only as tall as the images need, so part of the page may remain empty. Choose more images per page or a **Per row** layout to use paper space more efficiently.
 
-### Report Settings and Presets
+### Images per Row (`2–6`)
 
-The Report settings allow you to create a preset, so your preferred settings are applied to every future report. To access these settings, navigate to Settings > Archive > Report Settings, or from the "Report" screen, click the Report settings button in the top right.
+Images are placed in rows of the chosen width (`2` to `6`), and as many rows as fit are placed on each page. This uses paper space most efficiently and is the **default** (**4 per row, Portrait**).
 
-- Report preview: View a simulated version of a report before it's finalized. Patient info excluded.
-- Header image (1): Upload an image in JPG or PNG format from the root folder of the USB storage to be used as a header on the first page of the report. The recommended image resolution is around 2048 x 256, or an approximate aspect ratio of 8:1 to 10:1. The image will be scaled to fit the page width.
-- Image at the end of the report (18): Upload an image from the root folder of USB storage to appear after the notes (e.g., a doctor's signature or hospital stamp). The recommended image resolution is around 2048 x 256, or an approximate aspect ratio of 8:1 to 10:1. The image will be scaled to fit the page width.
-- Footer text (19): Write text with Markdown to be placed at the bottom left of each page.
-- Notes text (17): Create a default Markdown note that will automatically appear at the end of every report. This note will be used as a template and can be edited for individual reports by tapping Notes.
-- Page Layout and Page Size: These settings function the same as the general settings, but apply as a default for all future reports.
-- Auto reporting: When enabled, a report will be created automatically after each study. You can choose to automatically save it as a PDF in the case folder or open the print directory. This feature is disabled by default.
+### How Images Look on the Page
 
-## 4. Notes
+- Each image sits in a frame with the **file name** and **capture date** above it and its **image notes** below it. On narrow frames, the date is omitted so the file name stays readable.
+- All frames in a row share the same height, and their images are centered at the same level even when only some images have notes.
+- Image notes (created in **Review → Notes**) display up to **4 lines**; longer notes are shortened.
+- Image annotations from Image Review are shown on the reported image.
+- Images are never cropped or distorted.
 
-- To set up the institution name, Department name, Location, and Device title, navigate to Settings > System > Patient info.
-- Following your medical institution's document formatting guidelines, you might need to format your document in Markdown. Here's a quick cheat sheet for common Markdown formatting.
+---
+
+## 4. Report Settings and Presets
+
+Report settings define the defaults applied to every new report and to Auto reporting.
+Access them via **Settings > Archive > Report Settings**, or directly from the **Report** screen by tapping the **Report settings** button in the top right.
+
+| Setting | Description |
+|---|---|
+| **Report preview** | Shows three sample pages built with the current settings — the first page, a full middle page, and the last page (with notes and signature) — so changes are visible immediately. Patient info is excluded from this preview. |
+| **Header image** | Image at the top of the first page (e.g., hospital logo). Upload a **JPG** or **PNG** from the **root folder of USB storage** or via the **Remote Configuration** web page. Recommended resolution is around **2048 x 256** (aspect ratio ~**8:1 to 10:1**). Shown whole (never cropped) and takes at most half of the first page. |
+| **Image at the end of report** | Doctor's signature or institution stamp placed after the ending notes. Upload a **JPG** or **PNG** from the **root folder of USB storage** or via **Remote Configuration**. Printed at its **natural size** and **never enlarged** (a very large image is reduced to fit the page). If it does not fit at the end of the last page, it moves to a new page. |
+| **Footer text** | Markdown text placed at the **bottom left** of every page. |
+| **Notes before images** | Default Markdown text on the first page between the study information and the images. Can be overridden per report on the Report screen. |
+| **Notes text (after images)** | Default Markdown text after the last image (e.g., findings or diagnosis). Can be overridden per report on the Report screen. |
+| **Page size** | Default paper size for reports and printing (**ISO A4**, **Letter**, **ISO A3**, **ISO A5**, **ISO A6**, **100 x 148 mm (Hagaki)**). |
+| **Orientation** | **Portrait** or **Landscape**. |
+| **Layout** | **Per page** (`1, 2, 3, 4, 6, 8, 9`) or **Per row** (`2–6`) using the slider. Default is **4 per row, Portrait**. |
+| **Study info on first page only** | **On:** full study information appears only on page 1; pages 2+ show a one-line summary (study, patient, ID, date, page number). **Off:** full header table repeats on every page. |
+| **Auto reporting** | Automatically generates a report: **Disabled** (default), **Print**, **PDF**, or **Instant print** (see [Section 5](#5-auto-reporting-and-instant-print)). |
+
+*Markdown support:* Notes texts and footer text support simple Markdown formatting, such as `**bold**`, `*italic*`, `# heading`, and bullet/numbered lists.
+
+---
+
+## 5. Auto Reporting and Instant Print
+
+**Auto reporting** is **disabled by default**. When enabled, reports are generated using the current Report Settings, include all images of the study, and always use **Default** mode. At the end of a study, a confirmation dialog prompts to confirm printing or saving:
+
+- **Print:** Automatically generates the report when the study finishes and sends it to the selected default network printer.
+- **PDF:** Automatically generates the report when the study finishes and saves it as a PDF in the study case folder.
+- **Instant print:** When the printer and report settings are configured properly, printing starts automatically **during the study** as soon as enough images are captured to fill a page. The remaining pages (with the last images, notes after images, and the signature) are printed at the end of the study.
+  - Because full pages are printed early, earlier pages cannot be rearranged later.
+  - When a closed study is continued (**Append**), newly captured images are printed after the pages already printed.
+
+*Note on printer setup:* **Print** and **Instant print** require an active network connection and a default network printer selected under **Settings > Printer** (USB-tethered printers are not supported).
+
+---
+
+## 6. Remote Configuration and API
+
+- **Remote Configuration web page:** Under the **Report Settings** section, administrators can upload/delete header and signature images and configure page size, orientation, layout, study info on first page only, auto reporting, footer text, notes before images, and notes after images (multi-line fields save when clicking outside the field).
+- **Device HTTP API:** All report settings can be read and configured over the device API (see `api.md` under *Supported settings fields*, including `auto_report`, `report_landscape`, `report_layout`, `report_page_size`, `report_mode`, `report_study_info_first_page_only`, `report_header_notes_text`, `report_notes_text`, `report_footer_text`, and deprecated `report_page_layout`).
+
+---
+
+## 7. System Setup and Frequently Asked Questions
+
+### Institution Details Setup
+
+To configure the **Institution name**, **Department name**, **Location**, and **Device title** displayed in report headers, navigate to **Settings > System > Patient info**.
+
+### Frequently Asked Questions
+
+- **The report has empty space at the bottom of the pages.**
+  With a fixed number of images per page and wide (e.g., 16:9) images, the frames shrink to fit the images and the rest of the page stays empty. Choose more images per page, or switch to a **Per row** layout.
+- **Why does the first page have fewer images than the others?**
+  The first page also holds the header image, study information, and *Notes before images*. When there is not enough room left for a full row, the images start on the next page.
+- **The date above some images is missing.**
+  In narrow frames (many images per row on small paper), the capture date is omitted so the file name remains readable. Choose fewer images per row or a larger page size.
+- **An image note is cut off.**
+  Image notes display at most **4 lines** on the report. Shorten the image note, or place longer observations in the report notes.
+- **The signature is on a separate page.**
+  The signature/end image is printed at natural size and never shrunk just to squeeze it onto the previous page; if it does not fit after the notes, it moves to a new page. Use a smaller signature image or shorter notes.
+- **The header image looks small.**
+  The header image is limited to at most half of the first page and keeps its proportions, so a very tall image is reduced. A wide, short logo image (around 2048 x 256, ~8:1 to 10:1) works best.
+- **Each page repeats the patient information.**
+  Turn on **Study info on first page only** in Report Settings.
+- **Patient data must not appear on the report.**
+  Choose Mode **Anonymize** on the Report screen (excludes all patient information), or **Only images** for images without any study information, file names, or dates.
+- **After a firmware update, the report layout changed.**
+  Older layout settings are converted automatically: previous layouts map to the same orientation and number of images per page, while devices using the previous default now use the new default (**Portrait, 4 per row**).

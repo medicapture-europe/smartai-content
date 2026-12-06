@@ -464,10 +464,16 @@ bluetooth // Boolean
 bluetooth_serial_mac // String
 wifi // Boolean
 print_copies_number // Int
-auto_report // Int; 0=disabled, 1=print, 2=pdf
-report_page_layout // Int
-report_page_size // String
-report_footer_text // String
+auto_report // Int; 0=disabled, 1=print, 2=pdf, 3=instant_print
+report_landscape // Boolean; page orientation, false = portrait (default)
+report_layout // String PAGE_1 | PAGE_2 | PAGE_3 | PAGE_4 | PAGE_6 | PAGE_8 | PAGE_9 (images per page) | ROW_2 | ROW_3 | ROW_4 | ROW_5 | ROW_6 (images per row); default ROW_4
+report_page_layout // Int; deprecated, replaced by report_landscape + report_layout (converted on set: 1..4 = portrait 2, 3, 6, 8 per page; 5..7 = landscape 1, 4, 9 per page; other = default)
+report_page_size // String; page size id, e.g. ISO_A4, NA_LETTER, JPN_HAGAKI; unset = default
+report_mode // String NORMAL | ANONYMIZE | IMAGES_ONLY
+report_study_info_first_page_only // Boolean; pages 2+ show a one-line study summary instead of full study info
+report_header_notes_text // String (Markdown); default notes on first page before images
+report_notes_text // String (Markdown); default notes after images
+report_footer_text // String (Markdown); footer on each page
 language // String
 audio_volume // Int 0..100 inverted; 0 = maximal volume
 samba_server_enabled // Boolean; SAMBA server (Share Internal Storage) exists on MVR409 and MVR420 only
