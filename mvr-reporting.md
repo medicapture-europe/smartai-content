@@ -4,7 +4,7 @@ Applicable to all MediCapture **MVR** and **MTR** medical video recorders.
 Firmware version: **261207 or newer**.
 *Note: Older firmware versions (FW 250924+) support basic Automation Reporting, but may lack newer options such as images-per-row layouts, notes before images, "Study info on first page only", and Instant print.*
 
-A report is a printable document (**PDF** or **paper**) of a study containing the study information, selected images with their notes and annotations, custom report notes, a signature/stamp image, and a footer. Reports can be created manually on the **Report** screen, or automatically via **Auto reporting** (at the end of a study, or page-by-page during the study with **Instant print**).
+A report is a printable document (**PDF** or **paper**) of a study containing the study information (for **Custom** study info, FW 261208+: the custom fields as `Name: value` rows), selected images with their notes and annotations, custom report notes, a signature/stamp image, and a footer. Reports can be created manually on the **Report** screen, or automatically via **Auto reporting** (at the end of a study, or page-by-page during the study with **Instant print**).
 
 ---
 

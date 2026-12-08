@@ -41,13 +41,176 @@ When creating or editing an app:
 Each application includes configurable options:
 
 * **Block Screensaver:** Prevents the device screensaver from activating while the application is active.  
-* **Run in Live Study (Camera Preview Overlay):** Allows the app to run directly over the live camera preview during a Study. Useful for:  
-  * Custom live video annotations  
-  * aiScope inference result visualizations  
-  * Real-time telemetry or graphic overlays  
-  * *Note:* When enabled, the web app icon is also displayed on the Start card during an active Study.  
+* **Purpose: Run in Study** (FW 261208+, replaces the earlier **Run in Live Study** option): the app runs with the Study. Its `study_info.html` page is the **custom Study Info** form (Start / Edit, with **Settings → System → Study Info: Custom**), and its `study_active.html` page runs as a transparent overlay over the live camera preview for the whole Study, e.g. annotation buttons that inject events into the Study timeline, custom info, aiScope inference visualizations or telemetry overlays. A Run in Study app is not shown as a tile and cannot be a default app; only the first enabled one is used. See *Web Apps in Study* below.  
 * **Fix 16:9 Canvas:** Enforces a fixed 16:9 aspect ratio canvas when the app is displayed in the Upper or Lower split-screen view. When a web app runs in portrait mode within an enforced 16:9 canvas, the space beneath the 16:9 area displays External App cards to quickly launch another application.  
 * **Default Home App:** Up to two applications can be designated as default home apps to launch automatically upon startup and user login—one assigned to the upper screen half and another assigned to the lower screen half.
+
+## **Web Apps in Study ("Run in Study")**
+
+Available from **FW 261208**. Replaces the earlier **Run in Live Study** option.
+
+### Summary
+
+A site can deliver its own study workflow as **one web app**: a single `.zip` installed on the device as an External app with the purpose **Run in Study**. The app runs with the study and can contain two pages, each optional:
+
+| Page | Opens | Used for |
+|---|---|---|
+| `study_info.html` | on **Start** and on **Edit**, when Study Info is **Custom** | a form for the site's own study fields, see *Custom study info* |
+| `study_active.html` | for the whole study, over the live camera picture (any study type) | a transparent overlay, e.g. annotation buttons, see *Annotations over the live view* |
+| `index.html` | not opened for Run in Study | a description page for a PC browser with links to preview the other two; required in the zip |
+
+For example, a clinical trial gets its intake form (Site ID, Visit, Disease Type) and its procedure annotations (colon segments and their status) in one file. A complete example is MediCapture's `trial_study` sample app.
+
+The pages talk to the device through `window.MvrOverlay`, documented in *MVR web-app JavaScript bridge* (below in this document). Both pages come from the same origin, so they share `localStorage`: the form can leave values for the overlay (the sample adds the visit to each annotation).
+
+#### Applications
+
+**Run in Study** turns the recorder into a configurable study workflow tool. Custom study info and the live overlay can be used together or separately. Examples:
+
+* **Clinical trials:** custom study info (Site ID, Visit, Disease Type, …) instead of patient data, and study annotations recorded in the study timeline next to the videos and images, ready for trial data analysis and dataset collection.
+* **Study annotation tool:** overlay buttons that show custom information and inject labeled events into the study timeline at the exact moment of the tap (segments, actions, findings).
+* **Research and teaching:** structured, non-patient metadata and time-stamped markers for later review.
+* **Industrial inspection:** own fields (Part number, Line, Inspector) instead of medical patient fields.
+* **Live visualizations:** aiScope inference results, real-time telemetry or graphic overlays over the camera preview.
+
+### Setup on the device
+
+1. **Install the app.** Copy the `.zip` file to the **root folder** of a USB drive and plug the drive into the device. Then:
+   1. Open **Settings → Advanced → Connections → External apps** and turn on **External apps enabled**.
+   2. In **New web app**, tap **+** (host internal app) and choose the `.zip` file.
+   3. In the app editor, set **Purpose** to **Run in Study**, give the app a name, and save.
+
+   A Run in Study app is not shown as a tile and cannot be the default app. Only the **first** enabled Run in Study app is used: keep one enabled.
+2. **For the form, select Custom.** Open **Settings → System → Study Info** and select **Custom**. With Human or Veterinary study info only the overlay runs.
+3. **Check it.** Tap **Start** on the Live screen: the form opens (Custom), and after **Save** the overlay shows over the live picture.
+
+To update the app later, copy the new `.zip` to the USB drive, open the app in **External apps** and tap **Upload web**.
+
+When the app has no `study_info.html`, a Custom study starts without custom info (with a warning). When it has no `study_active.html`, there is no overlay.
+
+### Making the app
+
+1. Write the pages (see the two sections below). The easiest way is with an AI coding assistant (an LLM agent such as Claude): attach this document (`external-web-applications.md`, the bridge section) and the matching sample page of the `trial_study` sample app, and describe what you need.
+2. Write `index.html`: copy the sample's and change its text.
+3. **Try it on a PC:** serve the folder over localhost (for example `python -m http.server 8000` in it) and open `http://localhost:8000/` in Chrome. Without the device the form shows the YAML it would save, and the overlay logs its timeline events to the browser console. Opening the files directly (`file:`) also works for one page, but the browser may then not share saved values between the pages.
+4. **Zip it**, with `index.html`, `study_info.html` and/or `study_active.html` at the top of the zip (images or scripts next to them, referenced with relative paths). Install it as described in *Setup on the device*.
+
+Rules for both pages:
+
+- **No internet:** keep everything in the zip. The device may have no internet access.
+- **Feature-detect** `window.MvrOverlay`: the pages also run in a PC browser.
+- **Avoid `<select>` drop-down lists:** on the device their list of options can open at the wrong place. Use buttons (radio groups) instead, or a drop-down implemented in HTML+JS.
+
+### Custom study info
+
+**Custom** study info lets a site record its own study fields instead of the medical patient fields (**Human** / **Veterinary**). Examples are a clinical trial (Site ID, Visit, Disease Type) or an industrial inspection (Part number, Line, Inspector). The fields are entered in the app's `study_info.html` form. MVR does not need any change for a new set of fields: only the form changes.
+
+Custom study info is **not medical**. It is not used for DICOM, Worklist or PACS, and it is **stored unencrypted**. Do not put patient names, dates of birth or other patient-identifying data into custom fields.
+
+#### What the user sees
+
+- **Start a study:** tapping **Start** opens the form. The user fills it in and taps **Save**, and the study starts. Tapping **X** in the form header cancels, and no study is started.
+- **Edit:** **Edit** on the Info screen or on an Archive study opens the same form with the current values. Saving updates the study.
+- **Info, Archive and Report:** the fields are shown as `Name: value` rows, in the order the form sends them. Archive cards show a short summary.
+- **Search:** Archive search finds studies by any custom field value. For example, `crohn` finds `Crohn's Disease`.
+- **No form:** if External apps are off, no enabled **Run in Study** app exists, or the app has no `study_info.html`, Start shows a warning and the study starts without custom info. Study Info settings also warn when there is no Run in Study app.
+
+#### Differences from Human / Veterinary
+
+| | Human / Veterinary | Custom |
+|---|---|---|
+| Fields | fixed patient fields | any fields defined by the form |
+| Entry | built-in form | site-supplied web form |
+| DICOM Worklist | available | hidden |
+| Patient ID in study folder name | optional | not available |
+| Study text burned into video and images | yes | no (date/time stamp still follows its own setting) |
+| PACS export, Copy as DCM | available | not available; studies are copied without DCM conversion |
+| NAS export, USB copy | available | available |
+| Study info file | `study_info.yaml`, encrypted on Internal storage | `study_info.yaml`, **unencrypted** |
+| Remote App | as before | view and search only, no edit |
+
+If PACS export is already configured when Custom is selected, it stays configured but shows a warning, and studies with custom info are not sent.
+
+#### Making the form
+
+The form is an ordinary web page, `study_info.html`, using `getStudyInfoYaml()` / `submitStudyInfoYaml()` (see *Study Info input* in the bridge section below). The example is `study_info.html` of the `trial_study` sample app. For an AI assistant, attach this document (`external-web-applications.md`, the bridge section) and that example, and adapt this prompt:
+
+```text
+Write a single self-contained study_info.html: the study info form of a "Run in Study" web app
+for an MVR medical video recorder. Use window.MvrOverlay as documented in the attached
+MVR_webapp_bridge.md (getStudyInfoYaml / submitStudyInfoYaml). Follow the attached
+study_info.html as the example.
+
+Fields (the name is used as the YAML key and shown to users as is):
+1. "Site ID" - site number from the trial protocol; text, required.
+2. "Visit" - trial timeframe; one of: Beginning, 10th week, 20th week, 30th week,
+   40th week, 52nd week.
+3. "Disease Type" - one of: Crohn's Disease, Ulcerative Colitis.
+4. "Open Forceps Size (mm)" - number with one decimal, used as a size reference on video.
+
+Requirements:
+- Dark theme, large text for a 1920x1080 touch screen; accent color #42a8d8.
+- Choices as rows of buttons (radio groups), or a drop-down implemented in HTML+JS for long lists;
+  never native <select> drop-down lists.
+- Number fields without spinner buttons.
+- Edit: prefill from getStudyInfoYaml(). New study: prefill with the last saved values
+  (localStorage, under a key unique to this form).
+- Enter saves only on the Save button; arrow keys move within a button group.
+- Without window.MvrOverlay (a PC browser), show the resulting YAML instead of saving.
+```
+
+Rules for the form:
+
+- **Field names** are shown to users as they are, so write them as users should read them (`Site ID`, not `site_id`).
+- **Values** are saved as text. A number like `5.0` is shown as `5.0`.
+- **`Type`, `StudyDate` and `Creator`** are set by the device. The form cannot set them.
+
+### Annotations over the live view
+
+`study_active.html` runs as a **transparent overlay** over the live camera picture for the whole study, with any study type. A typical use is **annotating the study in real time**: tapping on-screen buttons records events in the study **timeline** (`timeline.ndjson` in the study folder) while the study runs, next to MVR's own events (captures, recordings, signal changes).
+
+#### Using the sample overlay
+
+The sample `study_active.html` of the `trial_study` sample app shows colonoscopy segments with a status submenu:
+
+- **Annotate:** tap a segment (`Illeum`, `R.Colon`, … `Rectum`) to select it: white text turns into enlarged yellow. One segment is selected at a time. Selecting opens the **Status** buttons (`Landmarked`, `Inaccessible`, `Not Explored`, `Fully Resected`, `Partially Resected`); tap one to record it. Tap the selected segment again to finish it.
+- **Move / resize:** drag anywhere on the buttons to move them; pinch with two fingers (or use the mouse wheel) to resize. The position and size are remembered on the device.
+- **Recording warning:** tapping a button while the device is not recording shows a banner ("Recording is not active…"); **Dismiss** hides it until the next session.
+- Taps outside the buttons go through to MVR's own controls underneath.
+
+The buttons are set in the `MENU` block at the top of the page: edit it to match your own procedure.
+
+#### Timeline events
+
+Each tap records one `"ext"` event; MVR adds `ts`, `ev` and `ip`:
+
+```json
+{"ts":1796476800000,"ev":"ext","ip":"localhost","marker":"R.Colon","visit":"20th week"}
+{"ts":1796476805000,"ev":"ext","ip":"localhost","marker":"R.Colon","modifier":"Landmarked","visit":"20th week"}
+{"ts":1796476950000,"ev":"ext","ip":"localhost","marker":"R.Colon","status":"finish","visit":"20th week"}
+```
+
+`visit` comes from the form of the same study and is left out when there is none (e.g. a medical study).
+
+#### Rules for the overlay
+
+- **Transparent:** `html, body { background: transparent; }`, and no full-screen opaque elements, or the camera picture is hidden.
+- **Claim your taps:** call `window.MvrOverlay.reportInteractive()` on `pointerdown` on your own controls; other taps pass through to MVR's controls.
+- **Events:** `injectTimelineEvent(JSON.stringify({...}))` returns `false` when there is no active study. `isRecordingActive()` tells whether the device records.
+- Keep the controls small and movable: the live picture is what the user watches.
+
+### Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| Start or Edit shows "Custom study info unavailable: no enabled "Run in Study" web app with study_info.html" | External apps enabled is on; the app is enabled, its Purpose is **Run in Study**, and `study_info.html` (exactly this name) is in the zip. Only the **first** enabled Run in Study app is used. |
+| No overlay during the study | `study_active.html` (exactly this name) is in the zip; the app is the first enabled Run in Study app. |
+| The camera picture is hidden during the study | `study_active.html` is not transparent: set `html, body { background: transparent; }`. |
+| MVR's buttons don't react under the overlay | The overlay calls `reportInteractive()` too broadly (e.g. on `body`): call it only on its own controls. |
+| "Invalid study info: expected a YAML map" when saving | The form sends malformed YAML. Open `study_info.html` on a PC, save, and check the YAML it shows. |
+| Upload fails with "No index.html in zip" | `index.html` must be at the top of the zip, or inside one single folder. |
+| Studies are not sent to PACS / no DCM files | Expected for custom studies; use NAS export or USB copy. |
+| Fields are not shown on a study | The study was started without the form (warning case above). Use **Edit** to add the info. |
 
 ## **Custom Web App Packaging & Upload Rules**
 
@@ -101,12 +264,13 @@ When developing custom web applications for MVR, MTR, or MSP devices, follow the
 * **Live Study & Recording State Feeds (SSE):** Real-time Server-Sent Event (SSE) streams (/study/events) push live recording state changes (start, pause, resume, stop), snapshot triggers, and camera signal updates directly to the web app without polling.  
 * **Real-Time Vision-AI Data Stream:** The /ai/events feed delivers continuous live inference results directly from the built-in aiScope vision AI inference engine to the web app for displaying live graphic overlays or diagnostic indicators.  
 * **Custom Medical Timeline Logging:** Web apps can write custom events, markers, and notes into the active medical study's timeline (timeline.ndjson) using native bridge methods (injectTimelineEvent).  
-* **Interactive Touch Gesture Control:** When running as a transparent overlay over active camera views, web apps can use native gesture reporting (reportInteractive()) to intercept touch inputs while letting underlying native controls remain accessible.
+* **Custom Study Info (FW 261208+):** A Run in Study app's `study_info.html` form reads and submits custom study fields (getStudyInfoYaml() / submitStudyInfoYaml()) when Study Info is set to Custom.  
+* **Interactive Touch Gesture Control:** When running as a transparent overlay over active camera views (`study_active.html` of a Run in Study app), web apps can use native gesture reporting (reportInteractive()) to intercept touch inputs while letting underlying native controls remain accessible.
 
 # MVR web-app JavaScript bridge (`window.MvrOverlay`)
 
 When an external web app is opened inside the MVR device (either in the normal
-side-by-side pane or as the transparent **"Run over active Study"** overlay),
+side-by-side pane or as a **"Run in Study"** app, see below),
 MVR injects a JavaScript bridge object into the page as `window.MvrOverlay`.
 
 This lets a web page:
@@ -118,7 +282,8 @@ This lets a web page:
 - check whether a **paid feature** is activated on the device, and
 - read the current active **study path**, and
 - read the current **recording status**, and
-- (overlay mode only) opt a touch gesture out of native click-through.
+- (overlay mode only) opt a touch gesture out of native click-through, and
+- (study info form only) read and submit **custom study info**.
 
 The bridge is attached to every external web app configured on the device, over
 both `LOCAL` and `HTTP(S)` schemes. On any other browser the object simply does
@@ -129,6 +294,40 @@ not exist.
 > object. All methods are synchronous and return primitive values (strings /
 > numbers / booleans / null). Only methods annotated for JavaScript are
 > callable; nothing else on the object is accessible.
+
+---
+
+## "Run in Study" apps: one app, two pages
+
+A web app whose **Purpose** is **Run in Study** (Settings → Advanced →
+Connections → External apps; External apps must be enabled) runs with the
+study. It is one app, e.g. one `LOCAL` zip, with up to two pages next to its
+`index.html`:
+
+| Page | Opens | Role |
+|---|---|---|
+| `study_info.html` | on **Start** and on **Edit**, with Study Info set to **Custom** | custom study info form, see *Study Info input* below |
+| `study_active.html` | for the whole study, over the live camera preview (any study type) | transparent overlay, see *Active-study overlay* below |
+| `index.html` | not opened for Run in Study | description page for a PC browser, with links to the two pages to preview them; required in an uploaded zip |
+
+- Each page is optional. When MVR gets **404 Not Found** for a page, that role
+  is skipped: without `study_info.html` a study starts with empty custom info
+  (as if there were no app), without `study_active.html` there is no overlay.
+- **`study_active.html` must be transparent**, or it hides the camera preview:
+  `html, body { background: transparent; }`, and no full-screen opaque elements.
+- Pages are also opened in a PC browser for preview: always feature-detect
+  `window.MvrOverlay`.
+- Both pages come from the same origin, so they share `localStorage`: the form
+  can leave values (e.g. the visit) for the overlay to use.
+- For an `HTTP`/`HTTPS` app the pages are next to its URL: for
+  `https://host/trial/` (or `https://host/trial/index.html`) they are
+  `https://host/trial/study_info.html` and `https://host/trial/study_active.html`.
+- Only the first enabled Run in Study app is used.
+
+A complete example is MediCapture's `trial_study` sample app:
+a clinical trial intake form and annotation buttons over the live view that
+record timeline events. Zip the folder's files and upload them as a `LOCAL` web
+app.
 
 ---
 
@@ -326,8 +525,8 @@ Notes:
 
 ## Active-study overlay: touch pass-through
 
-Only relevant when the web app runs as the **"Run over active Study"** overlay
-(transparent layer on top of the live camera preview, with native controls
+Only relevant in the overlay, the `study_active.html` page of a **Run in Study**
+app (transparent layer on top of the live camera preview, with native controls
 still tappable underneath).
 
 ### `window.MvrOverlay.reportInteractive() → void`
@@ -354,11 +553,86 @@ Notes:
 
 ---
 
+## Study Info input: custom (non-medical) study info
+
+For studies whose metadata doesn't fit the medical patient form (clinical
+trials, research, industrial use), **Study Info** can be set to **Custom**
+(Settings → Study Info). The study info is then entered in the `study_info.html`
+page of your **Run in Study** app (see above):
+
+1. Tapping **Start** opens `study_info.html` with a pinned header. The **X**
+   button cancels: no study is started or changed.
+2. The same form opens for **Edit** of a custom study on the Info and Archive
+   screens.
+
+Without such an app or page, a study starts with empty custom info.
+
+The fields are stored, unencrypted, in `study_info.yaml` in the study folder.
+They are shown as `Key: Value` lines on the Info, Archive and Report screens, and
+Archive search matches them. Custom studies are never sent to PACS or converted
+to DICOM, have no text on video stamps and no ID in folder names; NAS export works.
+
+These methods are active **only** in the form (`study_info.html` opened from
+Start or Edit). In any other page, the overlay included, `getStudyInfoYaml()` returns `null` and
+`submitStudyInfoYaml()` returns `false`.
+
+### `window.MvrOverlay.getStudyInfoYaml() -> string | null`
+
+When editing: the study's current `study_info.yaml` as-is (`null` if it has
+none). For a new study: `null`.
+
+### `window.MvrOverlay.submitStudyInfoYaml(yaml) -> boolean`
+
+Submits the study info as a YAML map (`key: value` lines).
+
+- `false`: not a valid YAML map; MVR shows an error and the form stays open.
+- `true`: accepted; MVR closes the form and starts the study (new) or saves
+  the info (edit).
+
+MVR always sets the keys `Type` (`CUSTOM`), `StudyDate` and `Creator`; values
+of these keys in the submitted YAML are ignored. Other keys keep their order.
+Values are stored as text: quote keys and string values (`"Site ID": "SITE-042"`).
+
+```js
+const yaml = Object.entries(fields)
+    .map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(String(v))}`)
+    .join("\n");
+if (!window.MvrOverlay.submitStudyInfoYaml(yaml)) {
+    // invalid YAML: MVR showed an error, the form stays open
+}
+```
+
+Resulting `study_info.yaml`:
+
+```yaml
+Type: "CUSTOM"
+StudyDate: 1796476800000
+Creator: "clinician"
+"Site ID": "SITE-042"
+Visit: "20th week"
+"Disease Type": "Crohn's Disease"
+"Open Forceps Size (mm)": "5.0"
+```
+
+A complete example form (clinical trial intake) is
+`study_info.html` of the `trial_study` sample app.
+
+---
+
 ## Compatibility
 
 - Always feature-detect (`window.MvrOverlay?.method`) — the object is absent in
   ordinary browsers and on MVR firmware predating this bridge.
-- All fields are read-only; the bridge exposes no control over the device.
+- The bridge is read-only except `injectTimelineEvent()` (adds a timeline event)
+  and `submitStudyInfoYaml()` (study info form only).
+- Avoid native `<select>` drop-down lists. In the MVR WebView (seen on
+  Android 12, WebView 158) the list of options sometimes opens at the top left
+  of the page at full width, briefly or until closed. When the list is moved
+  through with the arrow keys, the current row isn't highlighted. Both happen
+  inside the WebView, so MVR can't fix them. Use radio buttons styled as buttons
+  instead (they also need one tap less), or a drop-down implemented in HTML+JS. The
+  sample form shows the radio-button approach.
+
 ---
 
 # MVR HomeWeb API (live study, AI, and device data)
@@ -391,7 +665,7 @@ activation are not served here either — they are read from the same bridge
 browser on the network.
 
 > This document covers the **HomeWeb browser app** only. The transparent
-> "Run over active Study" **overlay** WebView uses the separate, pull-only
+> "Run in Study" **overlay** WebView (`study_active.html`) uses the separate, pull-only
 > `window.MvrOverlay` bridge and does **not** receive these SSE feeds.
 
 ---

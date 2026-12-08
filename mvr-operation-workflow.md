@@ -25,7 +25,9 @@ There is a Power icon in the top right corner of the Start screen that shows the
 
 Tap the Start button to start a new Study.
 
-The Study starts with entering patient data or selecting a patient from a worklist (DICOM feature activation is required). The desired data input type can be selected on the STUDY INFO SETTINGS screen: Off, Human, Veterinary.
+The Study starts with entering patient data or selecting a patient from a worklist (DICOM feature activation is required). The desired data input type can be selected on the STUDY INFO SETTINGS screen: Off, Human, Veterinary, Custom.
+
+**Custom** study info (FW 261208+, Settings → System → Study Info → Custom) replaces the medical patient fields with the site's own fields, entered in a form supplied by a **Run in Study** web app (e.g. Site ID, Visit and Disease Type for a clinical trial). Custom study info is not medical: it is stored unencrypted and must not contain patient-identifying data, and it is not used for DICOM, Worklist or PACS. See external-web-applications.md, section *Web Apps in Study*.
 
 While Study Info is not required (Off), "Auto Start new Study" option can be used. It starts new Study automatically after the device is ready after power on and video input is available. When Study is finished manually, it will not restart automatically until the next power on.
 
@@ -197,6 +199,8 @@ That second part is the heart of it. As you tap buttons on the overlay — marki
 
 Nothing is forced and nothing is fixed — the menus are yours to arrange, and the notes you make are the notes *you* care about.
 
+The annotation menus are web apps running over the active Study. From **FW 261208**, a web app with the purpose **Run in Study** (Settings → Advanced → Connections → External apps) shows its `study_active.html` page as a transparent overlay over the live camera preview for the whole Study. Its buttons can show custom information and inject labeled events into the Study timeline, so the overlay works as a study annotation tool. The same app can also provide the **Custom** study info form. See external-web-applications.md, section *Web Apps in Study*.
+
 ### Why it's useful
 
 Your videos and images show you *what* the camera saw. The timeline tells you *what mattered* and *when*.
@@ -210,6 +214,8 @@ Your videos and images show you *what* the camera saw. The timeline tells you *w
 
 This first release covers the **capture** side of the timeline: recording events and your live annotations into the file, as the procedure happens. That part is working now.
 
+A typical application is a **clinical trial**: the Run in Study web app collects the trial's custom study info (Site ID, Visit, Disease Type) at Start, and its overlay buttons record procedure annotations (for example colon segments and their status) in the timeline, stored in the Study folder along with the recordings.
+
 For now, the timeline is best understood as **supplementary annotation data**: a structured companion to the study, meant to be consumed by third-party processing tools, with clinical trials and dataset collection as the primary target. The videos and images are the memory. The timeline is the meaning — and the raw material for what comes next.  
 
 
@@ -217,7 +223,7 @@ For now, the timeline is best understood as **supplementary annotation data**: a
 
 - Change the active Storage by tapping the Storage icon in the top-right corner of the screen.
 
-- Search for a Study by typing the patient's name or ID.
+- Search for a Study by typing the patient's name or ID, or any custom study info field value for Custom studies.
 
 - Browse through the recorded Studies, select multiple Studies.
 

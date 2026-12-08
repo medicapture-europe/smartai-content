@@ -52,7 +52,7 @@ Video/Audio
 - Study Info
   Study Info
   
-  - Patient Info selection: Off, Human, Veterinarian
+  - Patient Info selection: Off, Human, Veterinarian, Custom (FW 261208+: site-defined fields entered in the form of a "Run in Study" web app; not medical, stored unencrypted, no DICOM/Worklist/PACS).
   - Auto start of Study: Off/On.
   - Worklist search and worklist server setup.
   - Add Patient ID to study folder name: On (default)/Off. While On, a warning shows that Patient ID in folder names is not HIPAA compliant because folder names are not encrypted. Turn Off for HIPAA compliance.
@@ -186,6 +186,7 @@ Video/Audio
       - URL
       - 16:9: Off/On, force this app to display in a 16:9 ratio.
       - Block screen saver: Off/On, screen saver will not be activated when this app is shown.
+      - Purpose: Run in Study (FW 261208+, replaces "Run in Live Study"): the app runs with the Study; its study_info.html is the Custom Study Info form and its study_active.html runs as a transparent overlay over the live camera preview (e.g. annotation buttons that inject events into the Study timeline). Not shown as a tile, cannot be the default app; only the first enabled Run in Study app is used.
       - Test, Add, Update.
     
     - List of External Apps with an individual enable button.

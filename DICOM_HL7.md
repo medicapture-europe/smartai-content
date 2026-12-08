@@ -363,7 +363,7 @@ Follow this workflow to verify and run the integrated server locally.
 On your MVR/MTR recording device:
 
 1. Open the patient registration or study screen.  
-2. Change **Patient Info / Study Info** settings to "Human" or "Veterinarian" (matching your clinic profile).  
+2. Change **Patient Info / Study Info** settings to "Human" or "Veterinarian" (matching your clinic profile). Worklist, DICOM and PACS are not available with **Custom** study info.  
 3. Enable the **Worklist Search** option.  
 4. Access the Worklist Server connection setup page.  
 5. Apply these parameters:

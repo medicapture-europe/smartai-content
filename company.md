@@ -267,7 +267,8 @@ Registering MediCapture products is quick and easy:
   * **MTR245** medical touchscreen recorder and **MSP245** medical smart control panel launched (July).  
   * **Study Timeline** feature added: a timestamped log of study events and annotations stored in each Study folder, enabling study annotations from external web apps (July).  
   * **Video Management Solutions (VMS)** launched together with the **MVX441** 4×4 medical video matrix: one interface for video routing, recording, archiving and sharing, powered by an MTR touchscreen recorder and the MVX441; offered as VMS Pro and VMS Lite.  
-  * Pre-recording feature added: recordings start with up to 30 seconds of video buffered before the Record button is pressed (November, FW 261125).
+  * Pre-recording feature added: recordings start with up to 30 seconds of video buffered before the Record button is pressed (November, FW 261125).  
+  * **Run in Study** web apps and **Custom** study info added: a site's own web app provides a custom study info form and an overlay over the live camera preview for study annotations in the timeline, e.g. for clinical trials (December, FW 261208).
 
 ## **Disinfection & Cleaning Instructions**
 

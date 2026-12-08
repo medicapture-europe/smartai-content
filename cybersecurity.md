@@ -90,6 +90,8 @@ Patient-identifying files stored on the device's **Internal storage** are encryp
 | Image file metadata | Patient data is not written into image metadata |
 | System (eMMC) storage, including app settings and temporary files | Android file-based encryption |
 
+**Custom study info** (Study Info set to **Custom**, FW 261208+) is not patient information: its `study_info.yaml` is stored **unencrypted**. Do not enter patient names, dates of birth or other patient-identifying data into custom fields.
+
 ### Security properties
 
 * **Lost or stolen storage:** an Internal storage drive removed from the device cannot be decrypted on a computer or on another device.  

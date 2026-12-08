@@ -28,6 +28,7 @@ Location: **Settings → Study info settings** (firmware released after FW 26112
 - **Off**: no Patient ID in the folder name, e.g. `20240521_162707_20bd4b50`.
 - Patient information files and reports inside the folder are encrypted on Internal storage, but folder names cannot be encrypted, so a Patient ID in a folder name is readable on any storage. **For HIPAA compliance, turn this setting Off.**
 - The setting applies to new studies. Existing folders are not renamed.
+- Studies with **Custom** study info (FW 261208+) never have an ID in the folder name.
 
 ### Legacy Naming Rule (Stamp Folder Names: OFF)
 
