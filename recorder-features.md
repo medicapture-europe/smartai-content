@@ -301,6 +301,78 @@ While pre-recording is running (not recording), the recording time next to the R
 
 Pre-recording runs one additional video encoder in the background while the Live screen is active, and keeps encoded video in memory (e.g. about 40 MB for 15 s at 20 Mbit/s; capped at 192 MB). The microphone is in use while pre-recording with audio is active.
 
+## Storage nearly full warning
+
+Applicable device models: MVR435, MVR436, MVR450, MVR460, MTR133, MTR156, MTR245. Not available for the previous-generation MVR400, MVR405, MVR409, MVR420.
+
+Available since firmware version FW 261209.
+
+Category: Storage / usability. Workflow stages: Start, Live Study, Archive.
+
+Purpose: Warn the operator **before** a storage runs out of space, so studies can be offloaded or USB media swapped before a procedure starts, and before a recording stops because the storage is full.
+
+### Warning states
+
+All warnings are shown in **amber** (never red). Each connected storage (Internal Storage, USB Storage, Network Storage) is evaluated separately and shows its own state. Storages that are not connected never warn.
+
+| State | When | Look |
+|---|---|---|
+| **Nearly full** | less than **30 min** of recording left | solid amber |
+| **Critically low** | less than **5 min** of recording left | blinking amber |
+| **Full** | the storage cannot take more recordings | blinking amber, label **FULL** |
+
+### How remaining time is estimated
+
+Remaining time is estimated from the free space and the bitrate of what would be recorded to that storage, taking into account: connected cameras with signal and their resolution and frame rate; recording quality and video codec; the video resolution limit set for that storage; audio recording; Time lapse (less data, longer time, no audio); parallel recording of two cameras (both streams count when they record to the same storage); Split screen (the combined image is recorded); and **Auto record** (records to Internal Storage at a fixed low bitrate). The time is always rounded **down** (4 min 59 s shows as "4 min").
+
+**When there is no camera signal**, or the storage is set to **Only images**, time cannot be estimated and the warning is based on free space instead:
+
+| State | Free space |
+|---|---|
+| Nearly full | less than 10 % **and** less than 5 GB |
+| Critically low | less than 2 % **and** less than 1 GB |
+
+Both conditions must be met, so a large drive with many GB free is not reported as nearly full only because of a low percentage.
+
+A small reserve is not counted as usable: **15 MB**, or **512 MB on Embedded Storage** (the built-in eMMC used as Internal Storage on units without a physical internal drive). The remaining time therefore reaches 0 exactly when the storage becomes **FULL**.
+
+Because the estimate depends on cameras and settings, the same storage can be "nearly full" at 4K and normal at 1080p. Connecting a camera or changing quality, codec or resolution limit updates the state.
+
+### Where it is shown
+
+Free space is read each time Start, Information or Archive is opened, and every 5 seconds while Live is open. A screen that stays open does not follow changes made meanwhile by others (e.g. copying files); reopen it to see the current value.
+
+- **Start screen:** the storage icons on the Archive card turn amber (blinking when critically low or full); disconnected storages stay dimmed white. The status line at the bottom (normally "It is safe to power off device now") shows the warning in amber, naming the storage, e.g. `USB Storage nearly full (18 min)`, `USB Storage nearly full` (time cannot be estimated), `MVR 512G is full (< 1 min)`. Several storages are joined, most severe first. Messages about printing, PACS upload and export errors take priority over the storage warning.
+- **Live screen:** the storage buttons on the side turn amber, including their remaining time / free space text, blinking when critically low or full; a full storage shows **FULL**. A brief amber message appears at the top of the video for **5 seconds** (also when the side controls are hidden) when a study starts with a storage already nearly full, and when a storage gets worse (nearly full → critically low → full). The message blinks only for critically low or full; several storages are listed together, most severe first. It does not cover **Freeze** or **Signal recovered** and is shown after them. The same state is not announced again in the same study unless the storage first recovers (e.g. after cleanup) and then drops again. With **Auto record** on, Live also warns about Internal Storage even when the study does not use it (e.g. auto recording cannot start or stops because Internal Storage is full).
+- **Information screen:** storage icons and free-space bars turn amber (icons blink when critically low or full).
+- **Archive and Review screens:** the free-space line in the Archive header turns amber when the shown storage is nearly full or full; with two or more storages, the storage switch buttons turn amber (blinking when critically low or full). Deleting studies or files, exporting with deletion, copying studies and recording update these indications immediately.
+
+### Effect on starting a study
+
+- **Auto Start new Study** does not start when **all** connected storages enabled for studies are full. It starts as soon as space becomes available on any of them. When Network Storage is the only storage with space, MVR checks the share right before auto start; if it cannot be reached, auto start waits and retries later.
+- **Manual Start is never blocked**, so the operator can always open Live to check the camera, even when all storages are full.
+- Recording to a full storage stops, and recording does not start on a full storage, as before.
+
+### Network Storage (NAS)
+
+Other devices can fill or free the network share. MVR checks the share when entering Start, Archive and Review; regularly while Start or Live is open (about every 3 minutes when idle, more often while recording); and right after deleting files on the share. A share freed or filled from elsewhere may take up to a few minutes to show the new state on an idle screen. If the share cannot be reached, the last known state is kept. When its free space is not yet known (e.g. right after connecting), no warning is shown.
+
+### Not configurable
+
+The thresholds (30 min, 5 min, 10 % / 5 GB, 2 % / 1 GB) are fixed. There are no sounds, pop-up dialogs or permanent banners over the video.
+
+### Troubleshooting
+
+| Question | Answer |
+|---|---|
+| Warning appears although the drive has many GB free | Remaining time is short at the current recording settings (e.g. 4K, high quality, parallel recording). Lower the quality or resolution limit, or free space. |
+| Warning disappears when a camera is disconnected | Without camera signal, time cannot be estimated and the free-space rule (10 % / 5 GB) is used instead. |
+| Different screens show different states for the same storage | Live uses the camera and recording actually active; other screens estimate from cameras with signal. They may differ e.g. during auto recording or split screen. |
+| Information and Archive show different free space | Each screen reads free space when it is opened; while a large copy is being written the value changes in between. Reopen the screen after the copy finishes. |
+| Network Storage still shows full after freeing space from a PC | Re-enter the screen or wait a few minutes; MVR re-checks the share periodically. Check that the share is reachable. |
+| Study did not start automatically | All enabled storages may be full, or Network Storage (the only one with space) could not be reached. Free space or use manual Start. |
+| Storage is "full" with some MB still free | MVR keeps a reserve (15 MB; 512 MB on Embedded Storage) that cannot be used for recording. |
+
 ## WiFi connectivity using USB adapters
 
 Applicable device models: MVR436, MVR450, MVR460, MTR133, MTR156. Not available for MVR435.

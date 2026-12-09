@@ -13,6 +13,7 @@
 - USB flash sticks, SSDs, HDDs, or card readers can be connected as USB storage devices.
 - MVR recorders support USB Storage formatted as exFAT, FAT32, or NTFS.
 - Due to the large capacities of external USB hard drives, it may take approximately 20-60 seconds to recognize the device. Please be patient and wait until the external hard drive has been recognized. The external hard drive is recognized when the USB icon appears on the screen.
+- Storage nearly full warning (FW 261209+, MVR435/436/450/460, MTR133/156/245): each connected storage turns **amber** on Start, Live, Information and Archive screens when less than 30 min of recording is left at the current settings, blinks below 5 min, and shows **FULL** when full (a reserve of 15 MB, or 512 MB on Embedded Storage, is never used). Network Storage is re-checked about every 3 minutes when idle, so space freed from a PC may take a few minutes to show. Details: recorder-features.md, section *Storage nearly full warning*.
 
 ### Archive selection for MVR and MTR series devices
 

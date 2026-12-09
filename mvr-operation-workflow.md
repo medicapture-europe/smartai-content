@@ -29,7 +29,7 @@ The Study starts with entering patient data or selecting a patient from a workli
 
 **Custom** study info (FW 261208+, Settings → System → Study Info → Custom) replaces the medical patient fields with the site's own fields, entered in a form supplied by a **Run in Study** web app (e.g. Site ID, Visit and Disease Type for a clinical trial). Custom study info is not medical: it is stored unencrypted and must not contain patient-identifying data, and it is not used for DICOM, Worklist or PACS. See external-web-applications.md, section *Web Apps in Study*.
 
-While Study Info is not required (Off), "Auto Start new Study" option can be used. It starts new Study automatically after the device is ready after power on and video input is available. When Study is finished manually, it will not restart automatically until the next power on.
+While Study Info is not required (Off), "Auto Start new Study" option can be used. It starts new Study automatically after the device is ready after power on and video input is available. When Study is finished manually, it will not restart automatically until the next power on. Since FW 261209, Auto Start does not start while **all** storages enabled for studies are full, and starts as soon as space becomes available; manual Start is never blocked.
 
 Optional worklist search is available when Study Info is set to Human or Veterinary. Worklist search feature require DICOM package to be activated. However, DEMO worklist is available at any time for training and education.
 
@@ -148,6 +148,8 @@ The Current Storage for the recordings is represented by one of the three distin
 Available Storage capacity is displayed under the Storage icon as the remaining recording time or storage capacity. Toggle the display type by tapping on the icon. The remaining recording time is calculated based on the selected video recording quality and resolution.
 
 It is recommended to check the remaining recording time right after the Start of the Study to ensure enough free storage space for the entire surgical Study.
+
+Storage nearly full warning (FW 261209+, MVR435/436/450/460, MTR133/156/245): storage icons, the Start screen status line and a 5-second Live message turn **amber** when a storage has less than 30 min of recording left (nearly full), blink below 5 min (critically low) and show **FULL** when full. Without camera signal or with "Only images", free space is used instead (nearly full: <10 % and <5 GB; critically low: <2 % and <1 GB). Thresholds are fixed. Details: recorder-features.md, section *Storage nearly full warning*.
 
 ### Checklist for the Active Study
 
