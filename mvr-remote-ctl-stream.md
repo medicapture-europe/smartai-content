@@ -16,6 +16,10 @@ MVR Remote Configuration is intended for use by IT administrators and allows use
 - Obtain your IT administrator’s device IP address and enter it in the Manual IP Setup section.  
 - Press Set to confirm.
 
+#### Find Devices: list all recorders on the network (FW 261210+, MVR435/436/450/460, MTR133/156/245)
+
+Open the device address in a browser (e.g. http://192.168.1.233:3333) and click **Find Devices** (or open http://192.168.1.233:3333/devices directly). No password is needed. Enter the network, such as **192.168.1.0/24** or **192.168.1.0/255.255.255.0**, and press **Search**. The table lists every recorder found with its **IP address, serial number, model, app version, department, location and device name**. Click a recorder to open its web page. Remote Access must be enabled on each recorder to be found.
+
 
 ## MVR Remote App
 
