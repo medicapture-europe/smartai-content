@@ -18,9 +18,11 @@ The `api` part of url is fixed path where MVR listens for commands described her
 
 MVR normally allows direct interaction using touchscreen/keyboard/mouse and shows result on built-in screen or HDMI-connected display.
 
-To avoid collisions with direct usage and remote control, these two are exclusive. MVR allows to be remotely controlled only while it's idle, that means when it is in Start screen. While in active study or settings, MVR screens, MVR will refuse remote control with an error explaining reason. 
+A remote session can be started whatever MVR is doing: an active study or an open Settings screen does not refuse `begin`.
+What happens on the device depends on the account used in `begin`:
 
-Similarly, when MVR is actively controlled remotely, it will show this information on screen and won't allow direct interaction with it until remote control ends.
+- Remote-access password or a user account: MVR logs out the local user and shows a remote-control information screen for the whole session. Direct interaction is not possible until the session ends.
+- API password (setting `api_user_pass`): the session is non-blocking. The device screen keeps working and the local user stays logged in.
 
 
 ## Remote-control session
@@ -40,11 +42,7 @@ However, this also results in lower security, since same ID is used for each ses
 
 ### Visual state
 
-When MVR is in active remote session, it shows information about this on screen, and LEDs on front panel flash to show its state:
-
-- Study LED flashes slowly
-- Camera LED flashes when API processes some request
-- Video LED flash when there is file read or write
+While the remote-control information screen is shown (see above), the front-panel LED shows a remote-control light pattern.
 
 
 ## Session state
@@ -63,7 +61,14 @@ This way MVR automatically restores itself to usable state and is ready for remo
 
 ### Breaking session
 
-You may forcibly close MVR's remote session by holding the Study button on front panel for about 10 seconds. This may help during development and testing.
+A session that the client did not end is closed by MVR after the inactivity time-out (see Time-outs). A client that knows the session ID can also close it with `end`.
+
+At the device, the session can be ended from the remote-control information screen: press and hold anywhere on the screen, and four dots appear with the text *Device is controlled remotely / Connect dots to exit*. Connecting the dots in order 1-2-3-4 ends the session immediately (audit log: `Remote session ended at device`). The dots hide again after 10 seconds without input.
+A study started by the remote client keeps running.
+
+The remote client learns about it in two ways:
+- An open `notify` stream receives `{"sessionEnded": "DEVICE"}` as its last object, then the stream ends.
+- Its next request with the ended session ID returns 401 with text `Session ended at device` (until a new session is started with `begin`).
 
 # Authorization
 
@@ -93,7 +98,7 @@ Http request contains a verb after `/api/` part of url, specifying resource or c
 
 ## Result of request
 
-Success or failure of http request is signalled in http [response code](https://www.restapitutorial.com/httpstatuscodes.html). In general MVR returns code in range 2xx (most often it's 200) for success. Then code 401 for unauthorized access, 400 for bad request (invalid parameters), and code 500 for unexpected errors.
+Success or failure of http request is signalled in http [response code](https://www.restapitutorial.com/httpstatuscodes.html). In general MVR returns code in range 2xx (most often it's 200) for success. Then code 401 for unauthorized access, 400 for bad request (invalid parameters, missing or wrong field in posted JSON, unknown command), 404 when a requested item (file, camera, overlay, field) does not exist, and code 500 for unexpected errors.
 
 For failure codes (>=300), the reply body is plain text with human-readable text describing the failure.  
 For successful reply (http code < 300), returned data are in most cases encoded in JSON format. Actual format is described for particular command.
@@ -105,7 +110,7 @@ Some commands return directly binary data (not JSON), for example compressed PNG
 
 Following are described all requests/commands that this API offers.
 
-Note: mosts commands require Authentication header field as explained in *Authorization* paragraph. These are not repeated here for clarity, but for successful API request these must be included.
+Note: most commands require the session ID (`X-session` header or `session` query parameter) from `begin`, as explained in *Authorization* paragraph. The `Authorization` header is used only by `begin` and the `stream` commands; other commands ignore it.
 
 ## Request methods
 
@@ -141,7 +146,7 @@ Optional post data sending information about remote client:
 { 
     "DeviceName": "Samsung S8", // name/model of user's device
     "AppVersion": "MVR-190629", // name/version of client application
-	"isUsbConnection": 1 // set to 1 if USB tethering connection is used by remote client
+	"IsUsbConnection": true // true if USB tethering connection is used by remote client (field name is case-sensitive)
  }
 ```
 
@@ -223,24 +228,24 @@ Get list of all cameras in system.
 }
 ```
 
-#### `GET /api/cameras/usbCamResolutions`
+#### `GET /api/cameras/usbCamResolutions[?index=<camera-index>]`
 
-Get list of all resolutions supported by USB camera.
+Get list of all resolutions supported by USB camera `index` (default 0). `fps` is the highest frame rate at that resolution, 0 if unknown.
 
 (MVR435)
 
 **Return:**
 ```
 [
-    { "width": 1920, "height": 1080 },
-    { "width": 1280, "height": 720 },
+    { "width": 1920, "height": 1080, "fps": 60 },
+    { "width": 1280, "height": 720, "fps": 60 },
         ...
 ]
 ```
 
 #### `GET /api/cameras/{index}/fps`
-                          
-Get real camera resolution, or 0 if camera is not connected.
+
+Get real camera frame rate (frames per second, measured), or 0 if camera is not connected.
 
 (MVR435)
 
@@ -263,7 +268,6 @@ Get information about camera.
     "index":1, // index of camera
     "label":"Endoscopy",  // camera name as set in settings
     "hasSignal":true,  // true if camera has currently valid signal
-    "extendRange":true  // true if camera uses full video signal range (0-255) as opposed to limited (16-234)
 // optional if hasSignal is true:
     "width":1920,
     "height":1080,
@@ -296,29 +300,65 @@ It returns basic information about device as configured in Settings on *Device* 
     "locationName": "Location",
     "deviceTitle": "Title",
     "hasInternalDisplay": true,
-	"hasInternalStorage": true,
+    "hasInternalStorage": true,
     "firmwareVersion": "SYS=200123",
     "serialNumber": "abc01234",
-    "isLiteModel": false,
+    "modelName": "MVR436",
+    "withDisplay": true,
+    "isMvr435": true,
     "appVersion": 200903
 }
 ```
 
+- `institutionName`, `departmentName`, `locationName`, `deviceTitle`: as set on *Device* settings screen; present only when set.
+- `hasInternalDisplay`, `hasInternalStorage`: present only when `true`. Note: `hasInternalDisplay` is always `true` on this device generation (kept for older clients); use `withDisplay` to know whether the device has a display.
+- `withDisplay`: `true` if the device has a built-in display; omitted (= `false`) for models without display.
+- `modelName`: device model in upper case, e.g. `MVR436` (`MVR` if the model is not known).
+- `isMvr435`: always `true`; identifies the second-generation MVR API (the name has historical reasons). Clients can use it to tell this device from older MVR models.
+- `appVersion`: application version number.
+
 To get value of one field:
 #### `GET /api/device/<field>`
 
-#### `GET /api/device/net/[<adapter>]/[<field>]`
+Returns `{"value": <value>}`, for example `GET /api/device/modelName` returns `{"value": "MVR436"}`.
+If the field is not present (unknown, or an optional field that is not set), returns empty object `{}`.
 
-Get information about network adapter. `adapter` is one of `lan` or `wifi`. `field` is optional individual field of result.
+#### `GET /api/device/status`
+
+Get current state of the device. Works without authorization or session, like `GET /api/device`.
 
 **Return:**
 ```
 {
-    "ip": "192.168.1.108", // ip address of connected adapter; null if not connected
-    "mac": "01:23:45:67:89:ab", // mac address of adapter
-    "ssid": "wifi-name" // connected access point of wifi adapter (not set for lan)
+    "activeStudy": false, // true while a study is open on the device screen
+    "streamingEnabled": false // value of setting streaming_enabled (see stream commands)
 }
 ```
+Note: a study started by the API without showing it on screen (remote-control session with *Remote access* password) does not set `activeStudy`; use `GET /api/study/status` in that case.
+
+#### `GET /api/device/net/[<adapter>]/[<field>]`
+
+Get information about network adapters. `adapter` is one of `lan`, `wifi` or `usb` (case-insensitive). `field` is optional individual field of result: `ip`, `mac`, or `ssid` (wifi only).
+
+Without `adapter`, returns all adapters in one object, keyed `USB`, `LAN` and `WiFi`:
+```
+{
+    "USB": { "ip": null, "mac": null },
+    "LAN": { "ip": "192.168.1.108", "mac": "01:23:45:67:89:ab" },
+    "WiFi": { "ip": null, "mac": null, "ssid": "<unknown ssid>" }
+}
+```
+
+With `adapter`, returns that adapter only:
+```
+{
+    "ip": "192.168.1.108", // ip address of connected adapter; null if not connected
+    "mac": "01:23:45:67:89:ab", // mac address of adapter; null if not available
+    "ssid": "wifi-name" // connected access point of wifi adapter (only for wifi)
+}
+```
+
+With `field`, returns `{"value": <value>}`. Unknown adapter or field, or `ssid` for other than wifi, returns 404.
 
 ---
 
@@ -334,7 +374,7 @@ Some useful codes:
 
 | Key               | value   |
 |-------------------|---------|
-| Space             | 32      |
+| Space             | 62      |
 | A - Z             | 29 - 54 |
 | 0 - 9             | 7 - 16  |
 | Back              | 4       |
@@ -417,15 +457,13 @@ quality_super // Boolean
 freeze_on_capture // Int seconds 1..10
 freeze_position // Int 0..5 corner; 0=off, 5=full screen
 stamp // Int 0..4
+pre_recording // Int seconds 0, 5, 10, 15, 20, 30; 0 = off (see *Pre-recording* in recorder-features.md)
 video_time_limit // Int seconds 0..600
 time_lapse_speed // Int time multiplier (e.g. 60 = 1min->1sec)
-pre_recording // Int seconds: 0, 5, 10, 15, 20, 30; 0 = off (default). Since FW 261125
 video_pip // Int 0..4 corner; 0=off
 video_pip_size // Int percent size of screen
 pause_function // Boolean
 parallel_recording // Boolean
-hdmi_1_extend_range // Boolean
-hdmi_2_extend_range // Boolean
 usb_storage // 0, 720, 1080, *2160
 internal_storage // 0, 720, 1080, 2160
 network_storage // 0, 720, 1080, 2160
@@ -445,26 +483,30 @@ syslog_protocol // String: UDP, TCP, TLS
 syslog_ca_cert // String; Base64 DER certificate trusted for TLS (instead of system CAs)
 web_config // Boolean
 web_config_pass // String
+api_user_pass // String md5; password of the non-blocking API role (see Rules of remote controlling)
+streaming_enabled // Boolean; allow live streaming (stream/video, stream/audio)
+streaming_auto_allow // Boolean; allow new stream watchers without confirmation on the device
+streaming_allow_audio // Boolean; allow stream/audio
+streaming_resolution // Int: 2160, 1080, 720 (default), 480; maximum stream height, never above the camera's
+streaming_fps // Int: 60, 30 (default), 15; maximum stream frame rate, never above the camera's
+streaming_quality // Int: 0 normal (default; a quarter of the recording bitrate), 1 super (the recording bitrate)
 institution_name // String
 department_name // String
 location_name // String
 device_title // String
+worklist_enabled // Boolean
 worklist_server // json { ip: String, port: Int, server_title: String, device_title: String, modality: String, charset: String, match_scheduled_aet: Boolean, match_scheduled_date: String }
 pacs_server // json { ip: String, port: Int, server_title: String, device_title: String, modality: String, charset: String, disable_video_upload: Boolean }
 web_config_message // String
 lan_static_ip // json { ip: String, mask: String, gateway: String, dns: String}
 ntp_server // String
-export_to_pacs // Boolean
-pacs_auto_send // Boolean
+pacs_auto_send // Integer: 0 = off, 1 = end of study (legacy on), 2 = end of recording (instant)
 pacs_delete_after_send // Boolean
 internal_storage_watch_free_space // Boolean
 internal_storage_auto_delete_old // Boolean
 disable_usb // Boolean
-bluetooth // Boolean
 bluetooth_serial_mac // String
-wifi // Boolean
-print_copies_number // Int
-auto_report // Int; 0=disabled, 1=print, 2=pdf, 3=instant_print
+auto_report // Int; 0=disabled, 1=print, 2=pdf
 report_landscape // Boolean; page orientation, false = portrait (default)
 report_layout // String PAGE_1 | PAGE_2 | PAGE_3 | PAGE_4 | PAGE_6 | PAGE_8 | PAGE_9 (images per page) | ROW_2 | ROW_3 | ROW_4 | ROW_5 | ROW_6 (images per row); default ROW_4
 report_page_layout // Int; deprecated, replaced by report_landscape + report_layout (converted on set: 1..4 = portrait 2, 3, 6, 8 per page; 5..7 = landscape 1, 4, 9 per page; other = default)
@@ -475,12 +517,14 @@ report_header_notes_text // String (Markdown); default notes on first page befor
 report_notes_text // String (Markdown); default notes after images
 report_footer_text // String (Markdown); footer on each page
 language // String
+time_zone_id // String; Java TimeZone id, e.g. Europe/Prague
+screen_scale // Int percent; UI scale, default 80
+external_apps_enabled // Boolean
+external_apps // jsonarray [ json { title: String, description: String, type: String, data: String, enabled: Boolean, ... }, ... ]
 audio_volume // Int 0..100 inverted; 0 = maximal volume
-samba_server_enabled // Boolean; SAMBA server (Share Internal Storage) exists on MVR409 and MVR420 only
-samba_server_password // String
-samba_server_workgroup // String
+system_sounds_volume // Int 0..100 inverted; 0 = maximal volume (shutter and other device sounds)
+audio_record_device // String BLUETOOTH | WIRED | USB | USB435 | HDMI; audio input used for recording
 paid_features // json
-stamp_filenames // Boolean
 user_accounts_enabled // Boolean
 users // jsonarray [ json { name: String, password: String, create_time: Long }, ... ]
 rs232_baudrate // Int
@@ -500,6 +544,12 @@ password_renew_days // Int
 A keep-alive command that informs MVR that session is active. 
 If needed, client can call it periodically to check connection with MVR and avoid to time-out session.
 It normally checks session ID, so ensures that session is healthy and ready for other commands.
+
+**Return:**
+```
+{"status": "Alive"}
+```
+Without a valid session ID, returns 401 with plain-text reason (e.g. `Session not found`).
 
 ---
 
@@ -523,7 +573,9 @@ Get list of all storages currently available.
 
 #### `GET /api/storages/<type>`
 
-`type` is storage type, one of INTERNAL, USB or NETWORK
+`type` is storage type, one of INTERNAL, USB, NETWORK or IMAVE (the iMave folder, see `files`).
+`IMAVE` is not part of the `storages` list, but works here and in `folders`, `files`, `file_info` and `file_thumbnail`.
+Unknown type returns 400.
 
 Get information about storage.
 
@@ -533,7 +585,7 @@ Get information about storage.
     "type": "USB",  // type of storage
     "freeSpace": 25111494656, 
     "totalSpace": 30979145728,
-    "nextStudyIndex": 67,   // index of next study
+    "isEmbedded": false, // true for storage built into the device
     "label": "KINGSTON" // label of storage device
 }
 ```
@@ -545,12 +597,31 @@ To get value of one field:
 
 # storage
 
-#### `PUT /api/storage/eject/USB`
+#### `PUT /api/storage/eject/<type>`
 
-Eject USB storage. After calling this, USB storage will be removed from list of storages, 
+Eject storage; `type` must be `USB` (other types return 400). After calling this, USB storage will be removed from list of storages, 
 and user can safely unplug the USB storage.
 
 To return USB storage back, user must physically unplug it from MVR and plug it back again.
+
+**Return:**
+```
+{
+    "path": "public:8,1" // Android volume ID of ejected storage
+}
+```
+
+#### `PUT /api/storage/mount/<path>`
+
+Mount a storage again after `storage/eject`. `path` is the volume ID returned by eject, URL-encoded,
+e.g. `PUT /api/storage/mount/public%3A8%2C1`.
+
+**Return:**
+```
+{
+    "value": true // false if mount failed
+}
+```
 
 
 ---
@@ -564,6 +635,7 @@ This command allows listing files on storage, or create new folders.
 Get list of a files and folders in a folder.  
 `type` is storage type, see supported storage types under `storages` command.  
 `path` is sub-path in storage, it may be empty for storage root.
+A `..` path segment (also URL-encoded, e.g. `%2e%2e` or `..%2f`) is rejected with 400 in `folders`, `files`, `file_info` and `file_thumbnail`.
 
 **Return:**
 ```
@@ -606,9 +678,15 @@ Get content of a file.
 `type` is storage type, see supported storage types under `storages` command.  
 `path` is sub-path in storage.
 
+Optional:
+- `?offset=<N>`: start reading at byte `N`.
+- `Range: bytes=<from>-<to>` header: returns `206 Partial Content`; a range past end of file returns `416`.
+- `?download`: send as `application/octet-stream` with `Content-Disposition: attachment` (default is the file's mime type, `inline`).
+
 **Return:**  
 Raw data stream of file.  
 This command is exception from others in that it returns binary file stream instead of json object.  
+Missing file returns 404.
 
 
 #### `PUT /api/files/<type>/<path>`
@@ -616,7 +694,7 @@ This command is exception from others in that it returns binary file stream inst
 POST-data:
 `{ "name": "<new name>" }`
 
-Rename file or folder to new name.
+Rename file or folder to new name. The name must not contain `/` or `\` or be `.` or `..` (400).
 
 **Return:**  
 Success is identified by successful http response code.
@@ -649,7 +727,18 @@ Files uploaded to `INTERNAL` storage can't be used by overlays.
 
 #### `DELETE /api/files/<type>/<path>`
 
-Delete a file or folder.
+Delete a file or folder.  
+A non-empty folder is deleted only with `?recursive`; without it the command returns 400. Missing file or folder returns 404; other failures return 500 `Delete failed`.
+
+---
+
+# file_thumbnail
+
+#### `GET /api/file_thumbnail/<type>/<path>`
+
+Get a small PNG thumbnail of an image or video file. The response has an `ETag` header;
+sending the same value back in `If-None-Match` returns `304 Not Modified` with no body.  
+Missing file returns 404, a file that is not an image or video returns 400, and a file that can't be decoded returns 500.
 
 
 ---
@@ -676,6 +765,10 @@ Get information about a file or folder.
 #### `PUT /api/system/reboot`
 
 Reboot device.
+
+#### `PUT /api/system/reboot_recovery`
+
+Reboot device to recovery mode.
 
 #### `PUT /api/system/format/<type>`
 
@@ -720,16 +813,17 @@ Get information about connected audio devices.
 **Return:**
 ```
 {
-    "devices": ["WIRED", ...] // one of BLUETOOTH / WIRED / USB
+    "devices": ["WIRED", ...] // each one of BLUETOOTH / WIRED / USB / USB435 / HDMI
 }
 ```
 
 #### `GET /api/audio/monitor`
 
 Monitor volume of connected audio device. Returns permanently connected stream similar as described in `notify` command.  
+Optional parameter `allowPlayback=false` turns off playback of the monitored audio on the device speaker (default `true`).  
 Possible response objects:
 
-`{"device": USB}`  = connected audio device
+`{"devices": ["USB435", ...]}`  = connected audio devices, same values as in `GET /api/audio`; sent again when they change
 
 `{ "monitor": {"primary":279,"secondary":303} }`  = visualization of audio monitoring, in range 0-1000
 
@@ -809,6 +903,10 @@ but the notification is also sent when after changes on other network adapter (L
 Key event passed from MVR device to remote app. Key events may come from device's device hardware keys, from foot pedals, or from attached USB keyboard.  
 The object contains fields from Android's [KeyEvent](https://developer.android.com/reference/android/view/KeyEvent), you can find key codes and meta flags in that documentation.
 
+`{"sessionEnded": "DEVICE"}`  
+The session is being closed by the device; this is the last object, then the notify stream ends. The value is the reason:
+`DEVICE` = the operator ended the session at the device (see Breaking session). Further requests with the session ID return 401 `Session ended at device`.
+
 ##### Following are types of notifications related to active study
 
 These are sent during active study until the study is finished or entire session ended.  
@@ -828,8 +926,9 @@ While recording is active, this is current time of recorded file. This value is 
 When recording starts with pre-recorded part, time starts from length of that part.
 
 `{ "studyPreRecordTime": 5000 }`  
-While not recording and pre-recording is running, this is time (ms) of video collected in pre-recording buffer (shown in green on the Live screen),
-capped at configured `pre_recording` seconds. Updated every second; value -1 means pre-recording stopped. Since FW 261125.
+While not recording and pre-recording is running, this is time (ms) of video collected in pre-recording buffer,
+capped at configured `pre_recording` seconds. Updated every second; value -1 means pre-recording stopped.
+See *Pre-recording* in recorder-features.md.
 
 `{ "studyRecordState": "STOPPED" }`  
 State of video recording changed. Possible values are: `STOPPED`, `RUNNING`, `PAUSED`
@@ -911,7 +1010,7 @@ Start new study.
 Body (http-post data) is a json object with these optional parameters:
 ```
 {
-    "path": "CASE0002", // if specified, study will be appended into specified folder on all enabled storages
+    "path": "CASE0002", // if specified, study will be appended into specified folder on all enabled storages; a ".." segment is rejected with 400
     "patient": { // patient information
         "AccessionNumber": "03683", // String dicom (8,50)
         "WlStudyDate": "20190712", // String dicom (8,20)
@@ -974,7 +1073,8 @@ Body (http-post data) is a json object with these optional parameters:
 ```
 
 
-Following commands work only if study is started.
+Following commands work only if study is started; otherwise they return 400 `Study not started`.
+Exception: `study/finish` without a started study does nothing and returns 200 `{}`.
 
 
 #### `GET /api/study/status`
@@ -989,7 +1089,7 @@ Get status on current study.
     "creationDate":1556994371677, // date when study was started
     // following is variable study state:    
     "isReadyForRecording":true,
-    "recordState"":"STOPPED",
+    "recordState":"STOPPED",
     "canCaptureSnapshot":true,
     "studyCounters": { // file counters related to study
         "nextFileSequence":1,"lastImageSnapshotSequence":0,"lastVideoRecordSequence":0
@@ -1158,7 +1258,23 @@ Optional parameters:
 - timeout = time how long to wait for reply (default is 1 minute)
 
 #### `GET /api/stream/video?pin=<pin>`
-Get video stream preview. See `study/video` for details.
+Get video stream preview. See `study/video` for details.  
+Up to 4 watchers can stream at the same time. A watcher is identified by the user name from the `Authorization` header and the client IP address,
+and each one has a single video stream: the 5th watcher, or a second stream of the same watcher, is refused with 401
+(`List of stream watchers is full` / `User is already in watch list`). Each watcher gets its own MP4 header and joins at the next key frame.
+The current list is sent in the `studyStreamWatchersChanged` notification.  
+A client that falls behind loses frames until the next key frame. A client that stays connected but stops reading for 30 seconds
+is dropped: its stream is closed and it is removed from the list, freeing its slot.  
+Size and frame rate follow the `streaming_resolution` and `streaming_fps` settings (other values mean 720p and 30 fps).
+The bitrate follows from them: a quarter of what a recording of that size and frame rate gets, or all of it with
+`streaming_quality` 1 (super, e.g. for remote presentations). The recording codec and quality settings don't apply:
+the stream is always H.264.
+All watchers share one encoder, so a change applies when streaming starts again after the last watcher left.  
+The video encoders handle two 4K60 streams in total. When recording (dual storage or parallel recording) plus the stream
+may need more (assuming a 4K 60 Hz camera), the device's settings screens and the web configuration show a warning;
+nothing is changed. Which one fails when the encoders are short, the stream or the recording, depends on which starts last.  
+The remote-control preview (`study/video`) uses the same settings; with `streaming_allow_audio` it has its own encoder,
+separate from the watchers' one.
 
 #### `GET /api/stream/audio?pin=<pin>`
 Get audio stream. See `study/audio` for details.
@@ -1850,6 +1966,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BeginResponse'
+        '401':
+          $ref: '#/components/responses/Error'
   /end:
     post:
       tags:
@@ -1860,11 +1978,14 @@ paths:
       responses:
         '200':
           description: Session ended successfully.
+        '401':
+          $ref: '#/components/responses/Error'
   /ping:
     get:
       tags:
         - Session
       summary: Keep-alive command
+      description: Informs MVR that the session is active (resets the 5-minute session time-out) and checks the session ID.
       security:
         - sessionAuth: []
       responses:
@@ -1877,7 +1998,14 @@ paths:
                 properties:
                   status:
                     type: string
+                    enum: [Alive]
                     example: Alive
+        '401':
+          description: No valid session ID (e.g. "Session not found"); plain-text reason.
+          content:
+            text/plain:
+              schema:
+                type: string
   /cameras:
     get:
       tags:
@@ -1904,15 +2032,27 @@ paths:
       summary: Get supported USB camera resolutions
       security:
         - sessionAuth: []
+      parameters:
+        - name: index
+          in: query
+          required: false
+          description: Camera index, default 0.
+          schema:
+            type: integer
       responses:
         '200':
-          description: A list of resolutions.
+          description: A list of resolutions, each with the camera's highest frame rate for it (0 if unknown).
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Resolution'
+                  allOf:
+                    - $ref: '#/components/schemas/Resolution'
+                    - type: object
+                      properties:
+                        fps:
+                          type: integer
   /cameras/{index}:
     get:
       tags:
@@ -1933,6 +2073,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Camera'
+        '404':
+          $ref: '#/components/responses/Error'
   /cameras/{index}/fps:
     get:
       tags:
@@ -1966,20 +2108,67 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Device'
+  /device/{field}:
+    get:
+      tags:
+        - Device
+      summary: Get one field of device information
+      description: Works without authorization or session. Literal paths /device/net and /device/status take precedence.
+      security: []
+      parameters:
+        - name: field
+          in: path
+          required: true
+          schema:
+            type: string
+          example: modelName
+      responses:
+        '200':
+          description: '{"value": <value>}, or {} if the field is not present (unknown, or optional and not set).'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  value: {}
+              example:
+                value: MVR436
+        '404':
+          description: Extra path segments.
+  /device/net:
+    get:
+      tags:
+        - Device
+      summary: Get information about all network adapters
+      description: Works without authorization or session.
+      security: []
+      responses:
+        '200':
+          description: All adapters, keyed USB, LAN and WiFi.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  USB:
+                    $ref: '#/components/schemas/NetworkAdapter'
+                  LAN:
+                    $ref: '#/components/schemas/NetworkAdapter'
+                  WiFi:
+                    $ref: '#/components/schemas/NetworkAdapter'
+              example:
+                USB: { ip: null, mac: null }
+                LAN: { ip: 192.168.1.108, mac: '01:23:45:67:89:ab' }
+                WiFi: { ip: null, mac: null, ssid: '<unknown ssid>' }
   /device/net/{adapter}:
     get:
       tags:
         - Device
       summary: Get network adapter information
-      security:
-        - sessionAuth: []
+      description: Works without authorization or session.
+      security: []
       parameters:
-        - name: adapter
-          in: path
-          required: true
-          schema:
-            type: string
-            enum: [lan, wifi]
+        - $ref: '#/components/parameters/NetAdapter'
       responses:
         '200':
           description: Network adapter information.
@@ -1987,16 +2176,49 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NetworkAdapter'
+        '404':
+          description: Unknown adapter.
+  /device/net/{adapter}/{field}:
+    get:
+      tags:
+        - Device
+      summary: Get one field of network adapter information
+      description: Works without authorization or session.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/NetAdapter'
+        - name: field
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [ip, mac, ssid]
+          description: ssid is available for wifi only.
+      responses:
+        '200':
+          description: Field value.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  value:
+                    type: string
+                    nullable: true
+        '404':
+          description: Unknown adapter or field, or ssid for other than wifi.
   /device/status:
     get:
       tags:
         - Device
       summary: Get device status
-      security:
-        - sessionAuth: []
+      description: Works without authorization or session.
+      security: []
       responses:
         '200':
-          description: Device status.
+          description: >-
+            Device status. activeStudy is true while a study is open on the device screen; a study started by the
+            API without showing it on screen (Remote access password session) does not set it.
           content:
             application/json:
               schema:
@@ -2043,6 +2265,8 @@ paths:
       responses:
         '200':
           description: Settings updated.
+        '400':
+          $ref: '#/components/responses/Error'
   /storages:
     get:
       tags:
@@ -2075,7 +2299,7 @@ paths:
           required: true
           schema:
             type: string
-            enum: [INTERNAL, USB, NETWORK, IMAVE, ROOT]
+            enum: [INTERNAL, USB, NETWORK, IMAVE]
       responses:
         '200':
           description: Storage information.
@@ -2083,6 +2307,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Storage'
+        '400':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
   /storage/eject/{type}:
     put:
       tags:
@@ -2100,11 +2328,22 @@ paths:
       responses:
         '200':
           description: Storage ejected.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  path:
+                    type: string
+                    description: Android volume ID of the ejected storage.
+        '400':
+          $ref: '#/components/responses/Error'
   /storage/mount/{path}:
     put:
       tags:
         - Storage
       summary: Mount storage
+      description: Mount a storage again after eject; path is the URL-encoded volume ID returned by /storage/eject.
       security:
         - sessionAuth: []
       parameters:
@@ -2133,7 +2372,7 @@ paths:
           required: true
           schema:
             type: string
-            enum: [INTERNAL, USB, NETWORK, IMAVE, ROOT]
+            enum: [INTERNAL, USB, NETWORK, IMAVE]
         - name: path
           in: path
           required: true
@@ -2151,6 +2390,10 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/FileListItem'
+        '400':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
     put:
       tags:
         - Storage
@@ -2163,7 +2406,7 @@ paths:
           required: true
           schema:
             type: string
-            enum: [INTERNAL, USB, NETWORK, IMAVE, ROOT]
+            enum: [INTERNAL, USB, NETWORK, IMAVE]
         - name: path
           in: path
           required: true
@@ -2185,10 +2428,26 @@ paths:
           required: true
           schema:
             type: string
-            enum: [INTERNAL, USB, NETWORK, IMAVE, ROOT]
+            enum: [INTERNAL, USB, NETWORK, IMAVE]
         - name: path
           in: path
           required: true
+          schema:
+            type: string
+        - name: offset
+          in: query
+          description: Start reading at this byte offset.
+          schema:
+            type: integer
+        - name: download
+          in: query
+          description: Present (no value) to send as application/octet-stream attachment instead of the file's mime type inline.
+          allowEmptyValue: true
+          schema:
+            type: string
+        - name: Range
+          in: header
+          description: 'bytes=<from>-<to>; answered with 206, or 416 past end of file.'
           schema:
             type: string
       responses:
@@ -2196,6 +2455,16 @@ paths:
           description: File content.
           content:
             application/octet-stream: {}
+        '206':
+          description: Partial content (Range request).
+          content:
+            application/octet-stream: {}
+        '400':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '416':
+          $ref: '#/components/responses/Error'
     put:
       tags:
         - Storage
@@ -2208,7 +2477,7 @@ paths:
           required: true
           schema:
             type: string
-            enum: [INTERNAL, USB, NETWORK, IMAVE, ROOT]
+            enum: [INTERNAL, USB, NETWORK, IMAVE]
         - name: path
           in: path
           required: true
@@ -2230,6 +2499,10 @@ paths:
       responses:
         '200':
           description: File updated.
+        '400':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
     post:
       tags:
         - Storage
@@ -2242,7 +2515,7 @@ paths:
           required: true
           schema:
             type: string
-            enum: [INTERNAL, USB, NETWORK, IMAVE, ROOT]
+            enum: [INTERNAL, USB, NETWORK, IMAVE]
         - name: path
           in: path
           required: true
@@ -2273,15 +2546,27 @@ paths:
           required: true
           schema:
             type: string
-            enum: [INTERNAL, USB, NETWORK, IMAVE, ROOT]
+            enum: [INTERNAL, USB, NETWORK, IMAVE]
         - name: path
           in: path
           required: true
           schema:
             type: string
+        - name: recursive
+          in: query
+          description: Present (no value) to delete a non-empty folder; without it such a delete fails with 500 'Delete failed'.
+          allowEmptyValue: true
+          schema:
+            type: string
       responses:
         '200':
           description: File or folder deleted.
+        '400':
+          $ref: '#/components/responses/Error'
+        '500':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
   /file_info/{type}/{path}:
     get:
       tags:
@@ -2295,7 +2580,7 @@ paths:
           required: true
           schema:
             type: string
-            enum: [INTERNAL, USB, NETWORK, IMAVE, ROOT]
+            enum: [INTERNAL, USB, NETWORK, IMAVE]
         - name: path
           in: path
           required: true
@@ -2308,6 +2593,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FileInfo'
+        '400':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
   /file_thumbnail/{type}/{path}:
     get:
       tags:
@@ -2321,7 +2610,7 @@ paths:
           required: true
           schema:
             type: string
-            enum: [INTERNAL, USB, NETWORK, IMAVE, ROOT]
+            enum: [INTERNAL, USB, NETWORK, IMAVE]
         - name: path
           in: path
           required: true
@@ -2329,9 +2618,17 @@ paths:
             type: string
       responses:
         '200':
-          description: Thumbnail image.
+          description: Thumbnail image (has an ETag header).
           content:
-            image/jpeg: {}
+            image/png: {}
+        '400':
+          $ref: '#/components/responses/Error'
+        '304':
+          description: Not Modified (If-None-Match matched the ETag); no body.
+        '404':
+          $ref: '#/components/responses/Error'
+        '500':
+          $ref: '#/components/responses/Error'
   /notify:
     get:
       tags:
@@ -2342,6 +2639,8 @@ paths:
       description: |
         This creates a long-lived connection to the device, which sends notification responses as individual JSON objects.
         The response is a stream in http `Transfer-encoding: chunked` format.
+        When the operator ends the session at the device, the last object is {"sessionEnded": "DEVICE"} and the stream ends;
+        further requests with that session ID return 401 "Session ended at device".
       responses:
         '200':
           description: Notification stream.
@@ -2364,6 +2663,8 @@ paths:
       responses:
         '200':
           description: Study started.
+        '400':
+          $ref: '#/components/responses/Error'
   /study/finish:
     put:
       tags:
@@ -2388,6 +2689,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StudyStatus'
+        '400':
+          $ref: '#/components/responses/Error'
   /study/snapshot:
     put:
       tags:
@@ -2403,6 +2706,8 @@ paths:
       responses:
         '200':
           description: Snapshot captured.
+        '400':
+          $ref: '#/components/responses/Error'
   /study/snapshot/{format}:
     put:
       tags:
@@ -2476,6 +2781,8 @@ paths:
       responses:
         '200':
           description: Recording started.
+        '400':
+          $ref: '#/components/responses/Error'
   /study/record/stop:
     put:
       tags:
@@ -2550,6 +2857,8 @@ paths:
       responses:
         '200':
           description: Overlays created.
+        '400':
+          $ref: '#/components/responses/Error'
     put:
       tags:
         - Study
@@ -2566,6 +2875,8 @@ paths:
       responses:
         '200':
           description: Overlays updated.
+        '400':
+          $ref: '#/components/responses/Error'
   /study/overlays/{id}:
     put:
       tags:
@@ -2603,6 +2914,8 @@ paths:
       responses:
         '200':
           description: Overlays deleted.
+        '404':
+          $ref: '#/components/responses/Error'
   /study/overlays/{id}/{element-id}:
     put:
       tags:
@@ -2657,6 +2970,11 @@ paths:
       tags:
         - Stream
       summary: Get video stream preview
+      description: >-
+        Fragmented MP4 (H.264). Size and frame rate follow the settings streaming_resolution
+        (2160, 1080, 720 default, 480) and streaming_fps (60, 30 default, 15), never above the camera's;
+        streaming_quality 1 (super) streams at the recording bitrate instead of a quarter of it;
+        a change applies when streaming starts again after the last watcher left.
       security:
         - basicAuth: []
       parameters:
@@ -2670,6 +2988,8 @@ paths:
           description: Video stream.
           content:
             video/mp4: {}
+        '401':
+          $ref: '#/components/responses/Error'
   /stream/audio:
     get:
       tags:
@@ -2688,6 +3008,8 @@ paths:
           description: Audio stream.
           content:
             audio/aac: {}
+        '401':
+          $ref: '#/components/responses/Error'
   /stream/status:
     get:
       tags:
@@ -2702,6 +3024,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StreamStatusResponse'
+        '401':
+          $ref: '#/components/responses/Error'
   /system/reboot:
     put:
       tags:
@@ -2786,23 +3110,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ValueResponseString'
-    put:
-      tags:
-        - System
-      summary: Set device hostname
-      security:
-        - sessionAuth: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                hostname:
-                  type: string
-      responses:
-        '200':
-          description: Hostname set.
   /input/key/{code}:
     put:
       tags:
@@ -2817,6 +3124,8 @@ paths:
       responses:
         '200':
           description: Key event sent.
+        '400':
+          $ref: '#/components/responses/Error'
   /logs:
     get:
       tags:
@@ -2850,6 +3159,8 @@ paths:
       responses:
         '200':
           description: Log entry added.
+        '400':
+          $ref: '#/components/responses/Error'
     delete:
       tags:
         - Misc
@@ -2894,6 +3205,8 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/PatientInfo'
+        '500':
+          $ref: '#/components/responses/Error'
   /worklist/notify:
     get:
       tags:
@@ -2923,6 +3236,8 @@ paths:
       responses:
         '200':
           description: Test result.
+        '400':
+          $ref: '#/components/responses/Error'
   /pacs:
     post:
       tags:
@@ -3053,7 +3368,353 @@ paths:
                     type: integer
                   p:
                     type: integer
+  /auth/check:
+    post:
+      tags:
+        - Session
+      summary: Check user credentials without starting a session
+      description: Credentials in the body (plain password, needed for LDAP) or, if absent, in the Authorization header (md5 password).
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user:
+                  type: string
+                pass:
+                  type: string
+                role:
+                  type: string
+                  enum: [ADMIN, USER, GUEST]
+      responses:
+        '200':
+          description: Credentials valid.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  authenticated:
+                    type: boolean
+                  role:
+                    type: string
+                    enum: [ADMIN, USER, GUEST]
+                  authorized:
+                    type: boolean
+        '401':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+  /cameras/{index}/{field}:
+    get:
+      tags:
+        - Device
+      summary: Get one field of camera information
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: index
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: field
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Field value.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  value: {}
+        '404':
+          $ref: '#/components/responses/Error'
+  /settings/{field}:
+    get:
+      tags:
+        - Device
+      summary: Get one settings field
+      description: Returns {} if the field is not defined or has its default value.
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: field
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Field value.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  value: {}
+        '404':
+          $ref: '#/components/responses/Error'
+  /storages/{type}/{field}:
+    get:
+      tags:
+        - Storage
+      summary: Get one field of storage information
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [INTERNAL, USB, NETWORK, IMAVE]
+        - name: field
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Field value.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  value: {}
+        '400':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+  /study/status/{field}:
+    get:
+      tags:
+        - Study
+      summary: Get one field of study status
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: field
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Field value.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  value: {}
+        '400':
+          $ref: '#/components/responses/Error'
+  /study/thumbnail:
+    get:
+      tags:
+        - Study
+      summary: Create a thumbnail of the current camera output
+      description: The image is delivered asynchronously in the studyThumbnail notification.
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Thumbnail requested.
+        '400':
+          $ref: '#/components/responses/Error'
+  /study/video:
+    get:
+      tags:
+        - Stream
+      summary: Live video preview stream (fragmented MP4, no audio)
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Continuous stream until the client closes it, the study ends or an error occurs.
+          content:
+            video/mp4: {}
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+  /study/audio:
+    get:
+      tags:
+        - Stream
+      summary: Live audio stream (AAC/ADTS)
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Continuous stream, same lifetime as the video stream.
+          content:
+            audio/aac: {}
+        '400':
+          $ref: '#/components/responses/Error'
+  /study/watcher/{id}:
+    delete:
+      tags:
+        - Stream
+      summary: Remove a stream watcher
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: URL-encoded JSON watcher object as in the studyStreamWatchersChanged notification.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Watcher removed.
+        '400':
+          $ref: '#/components/responses/Error'
+  /system/hostname/{host-name}:
+    put:
+      tags:
+        - System
+      summary: Set device hostname
+      description: An empty name resets to the default host name.
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: host-name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Hostname set.
+        '400':
+          $ref: '#/components/responses/Error'
+  /audio:
+    get:
+      tags:
+        - Device
+      summary: Get connected audio devices
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Audio devices.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  devices:
+                    type: array
+                    items:
+                      type: string
+                      enum: [BLUETOOTH, WIRED, USB, USB435, HDMI]
+  /audio/monitor:
+    get:
+      tags:
+        - Device
+      summary: Monitor audio input level (permanent chunked stream like notify)
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: allowPlayback
+          in: query
+          description: false turns off playback of the monitored audio on the device speaker.
+          schema:
+            type: boolean
+            default: true
+      responses:
+        '200':
+          description: 'Stream of JSON objects: {"devices": [...]} when devices change, {"monitor": {"primary": 0-1000, "secondary": 0-1000}} levels.'
+          content:
+            application/json: {}
+  /time:
+    get:
+      tags:
+        - System
+      summary: Get system time
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Unix time in milliseconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValueResponseNumber'
+  /time/set/{value}:
+    put:
+      tags:
+        - System
+      summary: Set system time
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: value
+          in: path
+          required: true
+          description: Unix time in milliseconds.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Time set.
+  /time/zone:
+    get:
+      tags:
+        - System
+      summary: Get system time zone
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Java TimeZone id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValueResponseString'
+  /time/zone/{value}:
+    put:
+      tags:
+        - System
+      summary: Set system time zone
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: value
+          in: path
+          required: true
+          description: URL-encoded Java TimeZone id.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Time zone set.
 components:
+  responses:
+    Error:
+      description: Failure; the body is plain text with the reason.
+      content:
+        text/plain:
+          schema:
+            type: string
+  parameters:
+    NetAdapter:
+      name: adapter
+      in: path
+      required: true
+      description: Case-insensitive.
+      schema:
+        type: string
+        enum: [lan, wifi, usb]
   securitySchemes:
     basicAuth:
       type: http
@@ -3070,8 +3731,9 @@ components:
           type: string
         AppVersion:
           type: string
-        isUsbConnection:
+        IsUsbConnection:
           type: boolean
+          description: True if the client is connected over USB tethering. Case-sensitive name.
     BeginResponse:
       type: object
       properties:
@@ -3118,14 +3780,25 @@ components:
           type: string
         hasInternalDisplay:
           type: boolean
+          description: Present only when true. Always true on this device generation (kept for older clients); use withDisplay.
         hasInternalStorage:
           type: boolean
+          description: Present only when true.
         firmwareVersion:
           type: string
+          example: SYS=200123
         serialNumber:
           type: string
-        isLiteModel:
+        modelName:
+          type: string
+          description: Device model in upper case ("MVR" if unknown).
+          example: MVR436
+        withDisplay:
           type: boolean
+          description: True if the device has a built-in display; omitted (= false) for models without display.
+        isMvr435:
+          type: boolean
+          description: Always true; identifies the second-generation MVR API (name kept for historical reasons).
         appVersion:
           type: integer
     NetworkAdapter:
@@ -3133,10 +3806,15 @@ components:
       properties:
         ip:
           type: string
+          nullable: true
+          description: IP address; null if not connected.
         mac:
           type: string
+          nullable: true
         ssid:
           type: string
+          nullable: true
+          description: Connected access point (wifi only).
     DeviceStatus:
       type: object
       properties:
@@ -3153,8 +3831,8 @@ components:
           type: integer
         totalSpace:
           type: integer
-        nextStudyIndex:
-          type: integer
+        isEmbedded:
+          type: boolean
         label:
           type: string
     FileListItem:
