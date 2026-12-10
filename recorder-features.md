@@ -9,6 +9,7 @@
 - Storage for recordings can be selected from the Internal Storage, USB Storage, and Network Storage (NAS).
 - Parallel recording, when two video inputs can be combined into a single Picture-in-Picture composite video or recorded independently.
 - Smart workflow including Study management, patient information input, and editing, video recording with simultaneous image capturing, file archive, review of the recordings with the ability to edit and annotate images, create PDF reports, trim videos, copy or delete recordings.
+- FilmGrid (FW 261210+): a paused video shown as a 3 × 3 grid of nine frames around the current frame, for frame-by-frame review of swallowing studies (FEES, MBSS) and vocal folds (videostroboscopy, laryngoscopy).
 - Manual input of the patient data, procedure description, and surgeon name and notes.
 - Automatic Video Repair (AVR), ensuring that videos are not lost if the recorder loses power or when a USB stick is accidentally removed during a recording session.
 - USB Storage Disablement feature for health care facilities with the restricted use of removable storage
@@ -68,13 +69,27 @@ It's important to note that the device's Serial Number is only printed on the la
 - Speed control buttons look like "<< " and ">>":
   Speed control buttons look like "<< " and ">>":
   
-  - During Pause, these buttons change into "<1" and ">1" for frame-by-frame stepping.
+  - During Pause, these buttons change into "<1" and ">1" for frame-by-frame stepping. In FilmGrid they move the grid by one step (the grid spacing, 1–4 frames).
 
 - Touch button functions are duplicated by the keys "-" and "+":
   Touch button functions are duplicated by the keys "-" and "+":
   
   - Short tap reduces/advances video playback speed by one step.
   - Long press adjusts play speed to the slowest/fastest value.
+
+### FilmGrid Frame Grid Review of MVR and MTR series devices (FW 261210+)
+
+- FilmGrid turns a **paused** video in playback review into a **3 × 3 grid** of nine frames: the current frame in the center, four frames before and four after it.
+- **Frame spacing 1, 2, 3 or 4**: consecutive frames, or every 2nd to 4th frame (spacing 4 spans 33 frames).
+- Clinical use: **FEES** and **MBSS** swallowing studies (swallow onset, bolus transit, penetration or aspiration, residue), **videostroboscopy** and **laryngoscopy** (vibration phases, glottic closure, mucosal wave).
+- Open it with the **FilmGrid** button (3 × 3 squares icon) in the left control column, above the `<1` button; choose the spacing in the pill above the button.
+- Navigation: the `<1` / `1>` buttons and the `-` `+` keys move the grid by one step (the spacing); dragging the seekbar moves it in whole steps; tag buttons jump to the exact tagged frame; tapping a cell makes it the new center.
+- **Zoom and pan** (pinch, double-tap, mouse wheel, `A` `D` `W` `S` keys) apply to **all nine cells** together, so the same anatomy is compared across frames.
+- The grid fits between the side controls and above the playbar; the folder and file names are hidden while it is on. Fullscreen enlarges the grid to the whole screen.
+- **Snapshot** (`F1` or the Snapshot button) saves the whole grid as one image at video resolution, with the spacing, center frame time and file name in the snapshot notes.
+- Frames around the paused position are decoded in the background, so opening the grid, stepping and changing the spacing are instant.
+- Not available in Edit or Preview mode or during playback. Pressing **Play** resumes playback from the center frame.
+- Full description: [FilmGrid](https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/filmgrid.md).
 
 ### Video Edit Feature Description of MVR and MTR series devices
 
@@ -472,8 +487,8 @@ Shortcut Keys for System Integrators to remotely control MVR and MTR series devi
 - Space key: Pause/Play mode.
 - "< ": move the play position to the previous video tag.
 - ">": move the play position to the next video tag.
-- "-", "_": Play mode: decrease video playback speed; Pause mode: move to the previous frame.
-- "+", "=": Play mode: increase video playback speed; Pause mode: move to the next frame.
+- "-", "_": Play mode: decrease video playback speed; Pause mode: move to the previous frame (in FilmGrid: one grid step back).
+- "+", "=": Play mode: increase video playback speed; Pause mode: move to the next frame (in FilmGrid: one grid step forward).
 - Press and hold key '1' for slow play 0.1x, and press and hold key '2' for fast play 5x (slow/fast playback while the key is pressed).
 
 #### Universal Keys (added on 250603)
