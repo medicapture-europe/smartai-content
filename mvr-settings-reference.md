@@ -206,7 +206,7 @@ Video/Audio
 - Update & Default
   Update & Default
   
-  - Backup settings to USB stick: Save, Restore.
+  - Backup settings to USB stick: Save, Restore (Merge or Replace). The `.mvrbackup` file holds settings, Activation Keys, report images, custom AI models and uploaded web apps; restored on another device, that device keeps its Activation Keys, IP address, hostname, name, location and DICOM AE titles (FW 261210+).
   - Format USB Storage.
   - Format Internal Storage.
   - Reset settings to default.

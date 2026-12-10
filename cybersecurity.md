@@ -283,7 +283,7 @@ DTBK-1,Does the device maintain long term primary storage of personally identifi
 DTBK-2,Does the device have a “factory reset” function to restore the original device settings as provided by the manufacturer?: Yes
 DTBK-3,Does the device have an integral data backup capability to removable media?: Yes
 DTBK-4,Does the device have an integral data backup capability to remote storage?: No,
-DTBK-5,"Does the device have a backup capability for system configuration information, patch restoration, and software restoration? ": Yes,User settings only
+DTBK-5,"Does the device have a backup capability for system configuration information, patch restoration, and software restoration? ": Yes,Device configuration only (settings, Activation Keys, report images, custom AI models, uploaded web apps); not software
 DTBK-6,Does the device provide the capability to check the integrity and authenticity of a backup?: No
 
 EMERGENCY ACCESS (EMRG) The ability of the device user to access personally identifiable information in case of a medical emergency situation that requires immediate access to stored personally identifiable information.

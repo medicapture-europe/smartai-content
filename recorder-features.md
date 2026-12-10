@@ -498,6 +498,38 @@ Location: Settings -> Advanced -> Update & Default "UPDATE / DEFAULT" screen off
 - Reset settings to default;
 - Reset device to factory default. To access the "UPDATE / DEFAULT" screen, you need to have Administrator privileges.
 
+### Settings Backup and Restore for MVR and MTR series devices
+
+The settings backup has two purposes: **save before a factory reset** (restore afterwards and the device is as before, Activation Keys and network settings included), and **set up many devices the same way** (configure one device, save its backup, restore it on the other devices; each device keeps what belongs to it). The rules below apply from **FW 261210**; the device screen, the browser Remote Configuration and the API use the same backup file and the same rules.
+
+**Where to save and restore**
+
+- **On the device:** Settings → Advanced → Update & Default → Backup settings → **Save** writes `MvrPro-<yyyy-MM-dd_HH-mm>.mvrbackup` to the root of the USB Storage. **Restore** lists the 5 newest backup files in the USB Storage root (`MvrPro-*.mvrbackup`, and older `MvrPro-*.json` / `MvrPro-*.yaml`) and offers **Merge** or **Replace**.
+- **In the browser Remote Configuration (System category):** **Save settings** downloads the same `.mvrbackup` file to the PC; **Restore settings** accepts a `.mvrbackup`, `.json` or `.yaml` backup, always uses **Replace**, and signs the browser out.
+- The reset dialogs (Reset settings to default, Reset device to factory default) offer **Backup settings** first.
+
+**What the backup contains:** all device settings (including user accounts, servers, hospital information and Activation Keys), the report header, report footer and live logo images, custom AI models, and the contents of **uploaded web apps** (web apps added by the user). The backup also records which device created it (Device ID / serial number).
+
+**What it does not contain:** pre-installed web apps (they come with the firmware, which may be newer on the restored device; content uploaded over a pre-installed web app is not saved); Android system state (Wi-Fi networks, printers, Bluetooth pairing); studies, recordings and the Audit Trail (use the Archive's Internal Storage Backup for studies).
+
+**Restoring on the same device** (for example after a factory reset) brings back everything, including Activation Keys, fixed IP address and hostname. Older backups without the device record are recognized as the same device by a valid Activation Key in them.
+
+**Restoring on another device** copies all settings except what belongs to the target device:
+
+- **Activation Keys:** the target device keeps its own keys. Keys are bound to the Device ID, so keys from another device are never valid there and are ignored.
+- **Fixed (static) IP address and hostname:** the target device keeps its own.
+- **Device name, location and DICOM identity** (PACS and Worklist AE titles, scheduled station name, PACS local port): the target device keeps its own values; a value that is empty on the target device is taken from the backup. A freshly reset device therefore takes the device name, location and PACS AE title from the backup (its Worklist AE title is the model name after a reset, so that one stays).
+
+Before FW 261210 a restore took the backup's Activation Keys as they were: on another device they were invalid and were removed together with the device's own keys. Restore another device's backup only on FW 261210 or later.
+
+**Merge or Replace:**
+
+- **Replace** (browser always; device on request): the settings become the backup's, with the rules above. Report images and custom AI models that the backup does not have are deleted. Use Replace both to restore a device and to copy one device's setup to others.
+- **Merge** (device only): settings that the backup does not have stay as they are; images and AI models are only added or overwritten.
+- Uploaded web apps in the backup are written in both modes; the list of web apps is a setting, so after Replace it is the backup's list.
+
+**After the restore** every changed setting takes effect at once (display, network storage, remote access, RS-232, export, worklist and so on); no restart is needed. Restored web apps are reloaded. A remote session is ended. The Audit Trail records "Settings restored from <file>" or "Settings restored from web".
+
 ### Factory Reset Guide for MVR and MTR series devices
 
 #### General Information about Factory Reset of MVR and MTR series devices
@@ -513,11 +545,11 @@ A deep factory reset is necessary when the Administrator password is lost, which
 #### Reset device to factory default procedure for MVR and MTR series devices
 
 - From the "UPDATE / DEFAULT" screen menu select "Reset device to factory default".
-- Confirmation dialogue will pop up. "Are you sure? You may want to backup settings first". If desired, tap the "Backup settings" button to save settings (including Activation Keys) to the USB Storage, because Reset device to factory default procedure will erase all settings, including Activation Keys.
+- Confirmation dialogue will pop up. "Are you sure? You may want to backup settings first". If desired, tap the "Backup settings" button to save settings (including Activation Keys, report images, custom AI models and uploaded web apps) to the USB Storage, because Reset device to factory default procedure will erase all settings, including Activation Keys.
 - After Reset contirmation, device will automatically restart, floating circles will be displayed during the reset procedure, and device will restart again to a normal working mode. The process may take 3-5 minutes to complete.
-- Once back to working mode, you may restore saved settings from the USB Storage.
-- It is recommended to restart device after restoring settings.
-  Notes on restore saved settings: There are 2 ways to restore settings: REPLACE and MERGE. REPLACE uses the entire backup - use this to restore this particular device settings. MERGE is used when you save many typical settings, like servers, hospital info, user accounts, etc and want to use the same settings to multiple other devices, to make the entire department settings consistent. So, you save settings on one completely configured device, and when you apply this backup to other devices, use MERGE - it will use all the settings except of the "device private" stuff, like activation keys and fixed IP address.
+- Once back to working mode, you may restore saved settings from the USB Storage: on the same device everything returns, including Activation Keys.
+- From FW 261210 restored settings take effect at once; on older firmware restart the device after restoring settings.
+  Notes on restore saved settings: There are 2 ways to restore settings: REPLACE and MERGE. REPLACE makes the device's settings the backup's; MERGE keeps settings the backup does not have. From FW 261210, both modes keep what belongs to the target device when the backup comes from another device (Activation Keys, fixed IP address, hostname, device name, location and DICOM AE titles), so REPLACE is the way to copy one fully configured device's settings to many devices. See "Settings Backup and Restore" above.
 
 #### Deep Factory Reset Procedure for MVR (MVR420), MVR Pro (MVR409) and MVR Lite (MVR400) devices
 

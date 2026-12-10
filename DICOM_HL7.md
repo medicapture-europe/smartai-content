@@ -194,7 +194,7 @@ The worklist is cached locally using encryption unique to the hardware signature
 
 ### **Troubleshooting**
 
-* **Factory Reset:** Performing a factory reset will delete entered Activation Keys. Note down your keys or keep them printed on the device label. If lost, provide the Device ID and purchase receipt to customer support to recover them.
+* **Factory Reset:** Performing a factory reset will delete entered Activation Keys. Save a settings backup to USB first (Update & Default → Backup settings): restoring it on the same device brings the keys back. Also note down your keys or keep them printed on the device label. If lost, provide the Device ID and purchase receipt to customer support to recover them.
 
 # **Part 4: wL7Ldap Server Documentation**
 

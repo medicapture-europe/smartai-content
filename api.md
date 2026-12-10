@@ -435,6 +435,8 @@ If field with given name is not defined or has default value, empty json object 
 POST-data: json object with new settings
 
 Replaces all settings to defined values, unset fields are removed (reset to default).
+The settings are saved and applied at once. Activation keys (`paid_features`) stay: posted keys are added if they are
+valid for this device.
 
 #### `PUT /api/settings`
 

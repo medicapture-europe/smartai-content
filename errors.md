@@ -544,7 +544,7 @@ Where a message includes a value that the device fills in at runtime (a filename
 
 - **What it means:** Settings restore was opened, but no settings-backup file was found on the USB storage.
 
-- **How to fix / prevent:** Insert the USB stick that contains a previous settings backup, or create a backup first on the source device.
+- **How to fix / prevent:** Insert the USB stick that contains a previous settings backup, or create a backup first on the source device. The file must be in the root folder of the USB stick and named `MvrPro-<yyyy-MM-dd_HH-mm>.mvrbackup` (older backups: `.json` or `.yaml`). A backup downloaded from the browser Remote Configuration before FW 261210 is named `MvrProSettings.json`: rename it to `MvrPro-<yyyy-MM-dd_HH-mm>.json`, or restore it in the browser.
 
 
 ---
