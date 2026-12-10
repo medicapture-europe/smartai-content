@@ -457,7 +457,7 @@ quality_super // Boolean
 freeze_on_capture // Int seconds 1..10
 freeze_position // Int 0..5 corner; 0=off, 5=full screen
 stamp // Int 0..4
-pre_recording // Int seconds 0, 5, 10, 15, 20, 30; 0 = off (see *Pre-recording* in recorder-features.md)
+pre_recording // Int seconds 0, 5, 10, 15, 20, 30; 0 = off (default). Since FW 261125 (see *Pre-recording* in recorder-features.md)
 video_time_limit // Int seconds 0..600
 time_lapse_speed // Int time multiplier (e.g. 60 = 1min->1sec)
 video_pip // Int 0..4 corner; 0=off
@@ -506,7 +506,7 @@ internal_storage_watch_free_space // Boolean
 internal_storage_auto_delete_old // Boolean
 disable_usb // Boolean
 bluetooth_serial_mac // String
-auto_report // Int; 0=disabled, 1=print, 2=pdf
+auto_report // Int; 0=disabled, 1=print, 2=pdf, 3=instant_print (each report page printed as soon as it is full, the rest at the end of study)
 report_landscape // Boolean; page orientation, false = portrait (default)
 report_layout // String PAGE_1 | PAGE_2 | PAGE_3 | PAGE_4 | PAGE_6 | PAGE_8 | PAGE_9 (images per page) | ROW_2 | ROW_3 | ROW_4 | ROW_5 | ROW_6 (images per row); default ROW_4
 report_page_layout // Int; deprecated, replaced by report_landscape + report_layout (converted on set: 1..4 = portrait 2, 3, 6, 8 per page; 5..7 = landscape 1, 4, 9 per page; other = default)
@@ -926,8 +926,8 @@ While recording is active, this is current time of recorded file. This value is 
 When recording starts with pre-recorded part, time starts from length of that part.
 
 `{ "studyPreRecordTime": 5000 }`  
-While not recording and pre-recording is running, this is time (ms) of video collected in pre-recording buffer,
-capped at configured `pre_recording` seconds. Updated every second; value -1 means pre-recording stopped.
+While not recording and pre-recording is running, this is time (ms) of video collected in pre-recording buffer (shown in green on the Live screen),
+capped at configured `pre_recording` seconds. Updated every second; value -1 means pre-recording stopped. Since FW 261125.
 See *Pre-recording* in recorder-features.md.
 
 `{ "studyRecordState": "STOPPED" }`  
