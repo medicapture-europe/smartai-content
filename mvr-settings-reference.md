@@ -165,6 +165,10 @@ Video/Audio
       - Streaming: Off/On.
       - Always allow (allow watchers to connect without confirmation from operator: Off/On.
       - Enable audio (allow watchers to hear audio from the device): Off/On
+      - Stream resolution (maximum, never above the camera's): 2160p, 1080p, 720p (default), 480p.
+      - Stream frame rate (maximum, never above the camera's): 60, 30 (default), 15 fps.
+      - Stream quality: Normal (default, a quarter of the recording bitrate), Super (the recording bitrate, e.g. remote presentations).
+      - An amber warning at the top of the screen when recording (dual storage, parallel recording) plus the stream may exceed the video encoders (2× 4K60).
     
     - API access. Password for the non-blocking API access. Allows simultaneous local use and remote API control.
   

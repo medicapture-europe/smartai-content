@@ -132,20 +132,41 @@ Streaming activation is secure, requiring a password-protected user account on t
 
 ## Streaming Features of MVR and MTR series devices
 
-- Resolution: 1280x720p30
+- Video: **H.264** in fragmented MP4, always H.264 also when recordings use HEVC (best browser compatibility). Audio: AAC, if enabled.
+- **Stream resolution** (setting): **2160p (4K), 1080p, 720p (default), 480p**. This is a maximum: the stream is never larger than the camera input (a 1080p camera with the 2160p setting streams 1080p).
+- **Stream frame rate** (setting): **60, 30 (default), 15 fps**. A maximum as well, never above the camera's (a 50 Hz input at 30 fps streams 25 fps; at 15 fps, 12.5 fps).
+- **Stream quality** (setting): **Normal** (default) streams at a quarter of the recording bitrate for the same size and frame rate; **Super** streams at the full recording bitrate, e.g. for remote presentations, and needs a fast network. The recording settings Video codec (HEVC) and Super quality do not change the stream.
+- Typical stream bitrates (variable bitrate; a still picture needs less):
+
+  | Stream setting | Normal | Super |
+  |---|---|---|
+  | 2160p 60 fps | 8 Mbit/s | 32 Mbit/s |
+  | 1080p 30 fps | 2 Mbit/s | 8 Mbit/s |
+  | 720p 30 fps (default) | 1 Mbit/s | 4 Mbit/s |
+  | 480p 15 fps | 0.2 Mbit/s | 0.75 Mbit/s |
+
+  The bitrate is per viewer: 4 viewers of a 4K60 Super stream need about 128 Mbit/s from the recorder.
+- All viewers share one stream encoder. Changed stream settings apply when streaming starts again after the last viewer left.
+- The remote-control live preview (MVR Remote App, API `study/video`) uses the same stream settings.
 - Viewing options on the WEB browser:
   - Full-screen view
   - Picture-in-picture overlay
   - Snapshot option (if supported by the browser with right mouse button function)
-- Maximum simultaneous stream clients: 8
-- Lower priority compared to other MVR tasks, with automatic reduction in streaming quality if needed
+- Maximum simultaneous stream viewers: **4**. A viewer is identified by user name and IP address and can watch one stream at a time; a 5th viewer is refused.
+- Streaming never slows down recording. A viewer whose network is too slow skips frames until the next key frame, without affecting the other viewers. A viewer that disconnects is removed from the viewer list at once; a viewer that stays connected but receives nothing for 30 seconds is dropped, freeing its place.
+
+## Stream settings and recording: encoder capacity
+
+The video encoders of the recorder handle **two 4K60 videos at the same time** in total. Recording to two storages (dual storage) or parallel recording of two cameras, at 4K, together with a high stream setting can need more. The recorder then shows an amber warning at the top of the settings screens **Remote Access**, **Storage** (resolution limits) and **Video Input** (parallel recording): "Recording and streaming may exceed the video encoders (2× 4K60)". The browser remote configuration shows the same message after saving one of these settings. The warning assumes a 4K 60 Hz camera and changes nothing; to clear it, lower the stream resolution or frame rate, lower a storage's recording resolution, or turn off dual storage or parallel recording.
+
+Examples: 4K + 1080p storages with a 1080p60 stream: no warning. 4K + 1080p storages with a 2160p60 stream: warning. Two 4K storages, or 4K with parallel recording: warning with any stream setting.
 
 ## Requirements
 
-- MVR Firmware version 220116 (or later)
-- Streaming activation on a PC/laptop via network and Android mobile devices using WiFi
-- Recommended WEB browsers: Google Chrome, Microsoft Edge, and Firefox
-- Potential compatibility issues with Apple iPhone and MAC Books
+- MVR Firmware version 220116 (or later); stream resolution, frame rate and quality settings, 4K streaming and the 4-viewer handling described above need firmware later than 261209
+- Streaming activation on a PC/laptop via network and mobile devices using WiFi
+- Recommended WEB browsers: Google Chrome, Microsoft Edge, Safari and Firefox. Tested 4K60 playback: Chrome and Safari on iPhone, Chrome on PC. iPhone needs iOS 17.1 or later.
+- The browser checks the stream's H.264 profile and level before playing; if it cannot play the stream (e.g. an older device at 4K), it says so: choose a lower stream resolution.
 
 ## Administrator Streaming Setup for MVR and MTR series devices
 
@@ -162,6 +183,7 @@ Streaming activation is secure, requiring a password-protected user account on t
    - Note the displayed IP address (e.g., http://192.168.2.108:3333) and provide it to each user/client.
    - Optional: Enable "Always allow" for trusted environments.
    - Optional: Enable audio if a microphone is connected.
+   - Optional: Set Stream resolution, Stream frame rate and Stream quality (see Streaming Features). Watch for the amber encoder warning at the top of the screen.
    - Disable "Stamp function in pictures and videos" to protect patient anonymity: Settings → Video/Audio → Video Input.
 
 ## User Instructions for Streaming on MVR and MTR series devices
