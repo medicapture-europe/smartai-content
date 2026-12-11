@@ -43,7 +43,7 @@ All the usual review controls keep working and move the grid:
 | Action | Effect in FilmGrid |
 |---|---|
 | Drag or tap the **seekbar** | Re-centers the grid on the new time, moving in whole steps (the spacing in frames). While dragging, the grid keeps updating: each new set of frames shows as soon as it is decoded, then the newest thumb position is decoded next. |
-| `<1` / `1>` buttons, or `[` `]` `-` `+` and the media previous/next keys | Moves the grid by one **step**: the spacing in frames (1 to 4). Eight cells shift over and one new frame comes in at the start or end. |
+| `<1` / `1>` buttons, or `[` `]` `-` `+` and the media previous/next keys | Moves the grid by one **step**: the spacing in frames (1 to 4). Eight cells shift over and one new frame comes in at the start or end. Long press on `<1` / `1>` plays the grid backward or forward at **4 fps**. |
 | `<` / `>` tag buttons, `,` `.` keys, or tapping a tag on the timeline | Jumps to the **exact** tagged frame, even in videos with long keyframe intervals. |
 | **Tap a cell** | Makes that frame the new center. Tapping the center cell does nothing. |
 | **Fullscreen** | Hides the controls and enlarges the grid to the whole screen. A tap restores the controls and does not re-center the grid. |
