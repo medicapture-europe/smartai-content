@@ -69,7 +69,7 @@ It's important to note that the device's Serial Number is only printed on the la
 - Speed control buttons look like "<< " and ">>":
   Speed control buttons look like "<< " and ">>":
   
-  - During Pause, these buttons change into "<1" and ">1" for frame-by-frame stepping. In FilmGrid they move the grid by one step (the grid spacing, 1–4 frames).
+  - During Pause, these buttons change into "<1" and ">1" for frame-by-frame stepping. Long press on "<1" or ">1" plays the video backward or forward at **4 fps** (4 frames per second). In FilmGrid they move the grid by one step (the grid spacing, 1–4 frames).
 
 - Touch button functions are duplicated by the keys "-" and "+":
   Touch button functions are duplicated by the keys "-" and "+":
