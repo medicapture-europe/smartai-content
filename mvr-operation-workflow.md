@@ -27,7 +27,7 @@ Tap the Start button to start a new Study.
 
 The Study starts with entering patient data or selecting a patient from a worklist (DICOM feature activation is required). The desired data input type can be selected on the STUDY INFO SETTINGS screen: Off, Human, Veterinary, Custom.
 
-**Custom** study info (FW 261208+, Settings → System → Study Info → Custom) replaces the medical patient fields with the site's own fields, entered in a form supplied by a **Run in Study** web app (e.g. Site ID, Visit and Disease Type for a clinical trial). Custom study info is not medical: it is stored unencrypted and must not contain patient-identifying data, and it is not used for DICOM, Worklist or PACS. See external-web-applications.md, section *Web Apps in Study*.
+**Custom** study info (FW 261208+, Settings → System → Study Info → Custom) replaces the medical patient fields with the site's own fields, entered in a form supplied by a **Run in Study** web app (e.g. Site ID, Visit and Disease Type for a clinical trial). Custom study info is not medical: it is not used for DICOM, Worklist or PACS. From FW 261214 it is encrypted on Internal storage like medical study info (earlier firmware stored it unencrypted: do not enter patient-identifying data there). See external-web-applications.md, section *Web Apps in Study*.
 
 While Study Info is not required (Off), "Auto Start new Study" option can be used. It starts new Study automatically after the device is ready after power on and video input is available. When Study is finished manually, it will not restart automatically until the next power on. Since FW 261209, Auto Start does not start while **all** storages enabled for studies are full, and starts as soon as space becomes available; manual Start is never blocked.
 
@@ -182,6 +182,12 @@ Streaming allows external viewers to watch live studies with high quality and lo
 
 Tap on the Back icon to Finish the current Study. The confirmation dialogue will show options to return to Study or Review recordings before the Study Finish. The finish of the Study may trigger the automatic export of recordings and the printing or PDF saving of the auto-generated report (or printing of remaining pages when **Instant print** is enabled, since full pages print automatically during the Study as images are captured). The Review feature provides an opportunity to ensure that all necessary events have been captured and to edit, annotate, or delete recordings before the automatic export and reporting. The Archive function allows you to add more recordings to the Study after it has been closed. In Archive, navigate to the Study folder, open it, and tap the Append button.
 
+### Findings form at Finish Study (FW 261214+)
+
+When the enabled **Run in Study** web app has a `study_end.html` page, **Finish study** stops recording and opens the app's **findings** form, for any study type (Human, Veterinary, Custom, Off). Tap **Save** to store the findings and end the Study as usual (auto report, export). Tap **X** to return to the Study without saving; recording stays stopped. The findings become the body of the report.
+
+The form does not open for an empty Study, a Study finished from the REST API or by holding F3, an emergency log-in, or in the Remote App. If the form can't be loaded, the Study ends without findings and a warning is shown. To add or change findings later, use **Edit → Findings** in Archive. See external-web-applications.md, section *Findings at the end of the study*.
+
 ## Study Timeline
 
 Every procedure you record with MVR or MTR now tells a story — not just in the videos and images you capture, but in a companion **timeline** that travels alongside them.
@@ -201,7 +207,7 @@ That second part is the heart of it. As you tap buttons on the overlay — marki
 
 Nothing is forced and nothing is fixed — the menus are yours to arrange, and the notes you make are the notes *you* care about.
 
-The annotation menus are web apps running over the active Study. From **FW 261208**, a web app with the purpose **Run in Study** (Settings → Advanced → Connections → External apps) shows its `study_active.html` page as a transparent overlay over the live camera preview for the whole Study. Its buttons can show custom information and inject labeled events into the Study timeline, so the overlay works as a study annotation tool. The same app can also provide the **Custom** study info form. See external-web-applications.md, section *Web Apps in Study*.
+The annotation menus are web apps running over the active Study. From **FW 261208**, a web app with the purpose **Run in Study** (Settings → Advanced → Connections → External apps) shows its `study_active.html` page as a transparent overlay over the live camera preview for the whole Study. Its buttons can show custom information and inject labeled events into the Study timeline, so the overlay works as a study annotation tool. The same app can also provide the **Custom** study info form and, from FW 261214, a **findings** form at Finish Study. See external-web-applications.md, section *Web Apps in Study*.
 
 ### Why it's useful
 
@@ -216,7 +222,7 @@ Your videos and images show you *what* the camera saw. The timeline tells you *w
 
 This first release covers the **capture** side of the timeline: recording events and your live annotations into the file, as the procedure happens. That part is working now.
 
-A typical application is a **clinical trial**: the Run in Study web app collects the trial's custom study info (Site ID, Visit, Disease Type) at Start, and its overlay buttons record procedure annotations (for example colon segments and their status) in the timeline, stored in the Study folder along with the recordings.
+A typical application is a **clinical trial**: the Run in Study web app collects the trial's custom study info (Site ID, Visit, Disease Type) at Start, and its overlay buttons record procedure annotations (for example colon segments and their status) in the timeline, stored in the Study folder along with the recordings. From FW 261214, its findings form at Finish Study records the results (for example completeness, prep score, complications) and can list the annotations in the report.
 
 For now, the timeline is best understood as **supplementary annotation data**: a structured companion to the study, meant to be consumed by third-party processing tools, with clinical trials and dataset collection as the primary target. The videos and images are the memory. The timeline is the meaning — and the raw material for what comes next.  
 
@@ -233,7 +239,7 @@ For now, the timeline is best understood as **supplementary annotation data**: a
 
 - Copy selected studies to USB drive or NAS.
 
-- Edit patient information.
+- Edit patient information. With a **Run in Study** web app (FW 261214+), **Edit** asks **Study info** or **Findings**; Findings opens the app's findings form to change the saved findings or add missing ones. Make the report again afterwards.
 
 - Report: automatically generate a report for the Study.
 
@@ -279,7 +285,7 @@ For now, the timeline is best understood as **supplementary annotation data**: a
   - Reporting modes:
     
     - Default: Includes all patient information, study details, and selected images.
-    - Anonymize: Excludes all patient information for privacy-compliant sharing.
+    - Anonymize: Excludes all patient information for privacy-compliant sharing. Findings from a Run in Study web app (FW 261214+) are not filtered.
     - Only Images: Generates a clean layout containing only the captured visuals, without text, file names, or dates.
   
   - Report Notes: You can add or edit clinical observations in **Notes before images** (first page, between study info and images) and **Notes after images**. Both fields support Markdown formatting for professional text styling.

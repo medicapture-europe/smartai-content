@@ -84,13 +84,16 @@ Patient-identifying files stored on the device's **Internal storage** are encryp
 
 | Data | Protection |
 | :---- | :---- |
-| Patient and study information files | Encrypted (AES-256-GCM) |
+| Patient and study information files (`study_info.yaml`; Custom study info from FW 261214) | Encrypted (AES-256-GCM) |
+| Study findings (`study_end.md`, written by a "Run in Study" web app, FW 261214+) | Encrypted (AES-256-GCM) |
 | Report PDFs | Encrypted (AES-256-GCM) |
 | Video file metadata | Patient data is not written into video metadata |
 | Image file metadata | Patient data is not written into image metadata |
 | System (eMMC) storage, including app settings and temporary files | Android file-based encryption |
 
-**Custom study info** (Study Info set to **Custom**, FW 261208+) is not patient information: its `study_info.yaml` is stored **unencrypted**. Do not enter patient names, dates of birth or other patient-identifying data into custom fields.
+**Custom study info** (Study Info set to **Custom**, FW 261208+) is non-medical study information. From **FW 261214** its `study_info.yaml` is encrypted on Internal storage like medical study info. Earlier firmware stored it **unencrypted**; those files are not converted by the update and are encrypted when the study's info is next saved. On firmware before FW 261214, do not enter patient names, dates of birth or other patient-identifying data into custom fields.
+
+**"Run in Study" web apps and patient data (FW 261214+):** the pages of a Run in Study app can read the study info, including patient data of Human and Veterinary studies. Access is limited to pages from the app's own origin (scheme, host and port). An `HTTP`/`HTTPS` app hands this data to a page loaded from a server, so prefer an app installed on the device (`.zip`). Findings must not contain patient identifiers: the report's *Anonymize* mode does not filter them.
 
 ### Security properties
 
@@ -98,7 +101,7 @@ Patient-identifying files stored on the device's **Internal storage** are encryp
 * **Integrity:** authenticated encryption is used, so a modified or corrupted file is detected and rejected rather than shown.  
 * **Key handling:** the key is never stored, exported or displayed, and it cannot be changed. It survives factory reset and software updates, so patient data stays readable on the same device.  
 * **No plaintext fallback:** if encryption is not possible, patient data is not written to Internal storage.  
-* **Existing data:** patient files recorded by earlier software versions are encrypted automatically after the update.  
+* **Existing data:** patient files recorded by earlier software versions are encrypted automatically after the update. Exception: Custom study info saved before FW 261214 (see above).  
 * **Audit log:** availability of the encryption key, encryption of existing files and decryption failures are recorded in the audit log.
 
 ### Setting: "Add Patient ID to study folder name"

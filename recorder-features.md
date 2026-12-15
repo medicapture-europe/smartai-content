@@ -224,7 +224,7 @@ In Portrait orientation, an External App can run under the live camera view at t
 
 ### Run in Study (FW 261208+)
 
-An external app with the purpose **Run in Study** (replaces the earlier "Run in Live Study" option) runs with the Study. It can provide a **custom Study Info form** (`study_info.html`, used when Settings → System → Study Info is set to **Custom**) and a transparent **overlay over the live camera preview** (`study_active.html`) whose buttons show custom information and inject events into the Study timeline, providing a study annotation tool. A typical application is a clinical trial with custom study info and study annotations stored in the timeline along with the recordings. Details: external-web-applications.md, section *Web Apps in Study*.
+An external app with the purpose **Run in Study** (replaces the earlier "Run in Live Study" option) runs with the Study. It can provide a **custom Study Info form** (`study_info.html`, used when Settings → System → Study Info is set to **Custom**) and a transparent **overlay over the live camera preview** (`study_active.html`) whose buttons show custom information and inject events into the Study timeline, providing a study annotation tool. From **FW 261214** it can also provide a **findings form** (`study_end.html`) that opens at **Finish study**, and later with **Edit → Findings** in Archive; the findings become the body of the report. A typical application is a clinical trial with custom study info, study annotations stored in the timeline along with the recordings, and end-of-study findings in the report. Details: external-web-applications.md, section *Web Apps in Study*.
 
 ## Support for multiple USB cameras
 

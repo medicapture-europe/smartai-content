@@ -41,34 +41,36 @@ When creating or editing an app:
 Each application includes configurable options:
 
 * **Block Screensaver:** Prevents the device screensaver from activating while the application is active.  
-* **Purpose: Run in Study** (FW 261208+, replaces the earlier **Run in Live Study** option): the app runs with the Study. Its `study_info.html` page is the **custom Study Info** form (Start / Edit, with **Settings → System → Study Info: Custom**), and its `study_active.html` page runs as a transparent overlay over the live camera preview for the whole Study, e.g. annotation buttons that inject events into the Study timeline, custom info, aiScope inference visualizations or telemetry overlays. A Run in Study app is not shown as a tile and cannot be a default app; only the first enabled one is used. See *Web Apps in Study* below.  
+* **Purpose: Run in Study** (FW 261208+, replaces the earlier **Run in Live Study** option): the app runs with the Study. Its `study_info.html` page is the **custom Study Info** form (Start / Edit, with **Settings → System → Study Info: Custom**), and its `study_active.html` page runs as a transparent overlay over the live camera preview for the whole Study, e.g. annotation buttons that inject events into the Study timeline, custom info, aiScope inference visualizations or telemetry overlays. Its `study_end.html` page (FW 261214+) is the **findings** form opened at **Finish study** and by **Edit → Findings** in Archive; it writes the report body. A Run in Study app is not shown as a tile and cannot be a default app; only the first enabled one is used. See *Web Apps in Study* below.  
 * **Fix 16:9 Canvas:** Enforces a fixed 16:9 aspect ratio canvas when the app is displayed in the Upper or Lower split-screen view. When a web app runs in portrait mode within an enforced 16:9 canvas, the space beneath the 16:9 area displays External App cards to quickly launch another application.  
 * **Default Home App:** Up to two applications can be designated as default home apps to launch automatically upon startup and user login—one assigned to the upper screen half and another assigned to the lower screen half.
 
 ## **Web Apps in Study ("Run in Study")**
 
-Available from **FW 261208**. Replaces the earlier **Run in Live Study** option.
+Available from **FW 261208**. Replaces the earlier **Run in Live Study** option. The findings page (`study_end.html`), encrypted Custom study info, and study info in the overlay (`getStudyInfoYaml()`) are available from **FW 261214**.
 
 ### Summary
 
-A site can deliver its own study workflow as **one web app**: a single `.zip` installed on the device as an External app with the purpose **Run in Study**. The app runs with the study and can contain two pages, each optional:
+A site can deliver its own study workflow as **one web app**: a single `.zip` installed on the device as an External app with the purpose **Run in Study**. The app runs with the study and can contain three pages, each optional:
 
 | Page | Opens | Used for |
 |---|---|---|
 | `study_info.html` | on **Start** and on **Edit**, when Study Info is **Custom** | a form for the site's own study fields, see *Custom study info* |
 | `study_active.html` | for the whole study, over the live camera picture (any study type) | a transparent overlay, e.g. annotation buttons, see *Annotations over the live view* |
-| `index.html` | not opened for Run in Study | a description page for a PC browser with links to preview the other two; required in the zip |
+| `study_end.html` | on **Finish study**, and on **Edit → Findings** in Archive (any study type) | a findings form that writes the report body, see *Findings at the end of the study* |
+| `index.html` | not opened for Run in Study | a description page for a PC browser with links to preview the other pages; required in the zip |
 
-For example, a clinical trial gets its intake form (Site ID, Visit, Disease Type) and its procedure annotations (colon segments and their status) in one file. A complete example is MediCapture's `trial_study` sample app.
+For example, a clinical trial gets its intake form (Site ID, Visit, Disease Type), its procedure annotations (colon segments and their status) and its end-of-procedure findings (completeness, prep score, complications) in one file. A complete example is MediCapture's `trial_study` sample app.
 
-The pages talk to the device through `window.MvrOverlay`, documented in *MVR web-app JavaScript bridge* (below in this document). Both pages come from the same origin, so they share `localStorage`: the form can leave values for the overlay (the sample adds the visit to each annotation).
+The pages talk to the device through `window.MvrOverlay`, documented in *MVR web-app JavaScript bridge* (below in this document). All pages come from the same origin, so they share `localStorage`: the overlay can leave values for the findings form (the sample's annotation list). Every page can read the study info with `getStudyInfoYaml()` (the sample adds the visit to each annotation).
 
 #### Applications
 
-**Run in Study** turns the recorder into a configurable study workflow tool. Custom study info and the live overlay can be used together or separately. Examples:
+**Run in Study** turns the recorder into a configurable study workflow tool. Custom study info, the live overlay and the findings form can be used together or separately. Examples:
 
 * **Clinical trials:** custom study info (Site ID, Visit, Disease Type, …) instead of patient data, and study annotations recorded in the study timeline next to the videos and images, ready for trial data analysis and dataset collection.
 * **Study annotation tool:** overlay buttons that show custom information and inject labeled events into the study timeline at the exact moment of the tap (segments, actions, findings).
+* **End-of-study findings and structured reports (FW 261214+):** a findings form at **Finish study** (e.g. cecum reached, withdrawal time, prep score, complications) whose text becomes the body of the study report, in the site's own wording.
 * **Research and teaching:** structured, non-patient metadata and time-stamped markers for later review.
 * **Industrial inspection:** own fields (Part number, Line, Inspector) instead of medical patient fields.
 * **Live visualizations:** aiScope inference results, real-time telemetry or graphic overlays over the camera preview.
@@ -82,22 +84,23 @@ The pages talk to the device through `window.MvrOverlay`, documented in *MVR web
 
    A Run in Study app is not shown as a tile and cannot be the default app. Only the **first** enabled Run in Study app is used: keep one enabled.
 2. **For the form, select Custom.** Open **Settings → System → Study Info** and select **Custom**. With Human or Veterinary study info only the overlay runs.
-3. **Check it.** Tap **Start** on the Live screen: the form opens (Custom), and after **Save** the overlay shows over the live picture.
+3. **Check it.** Tap **Start** on the Live screen: the form opens (Custom), and after **Save** the overlay shows over the live picture. Capture an image, tap **Back** and **Finish study**: the findings form opens, and after **Save** the study ends.
 
 To update the app later, copy the new `.zip` to the USB drive, open the app in **External apps** and tap **Upload web**.
 
-When the app has no `study_info.html`, a Custom study starts without custom info (with a warning). When it has no `study_active.html`, there is no overlay.
+When the app has no `study_info.html`, a Custom study starts without custom info (with a warning). When it has no `study_active.html`, there is no overlay. When it has no `study_end.html`, Finish works as without an app.
 
 ### Making the app
 
-1. Write the pages (see the two sections below). The easiest way is with an AI coding assistant (an LLM agent such as Claude): attach this document (`external-web-applications.md`, the bridge section) and the matching sample page of the `trial_study` sample app, and describe what you need.
+1. Write the pages (see the sections below). The easiest way is with an AI coding assistant (an LLM agent such as Claude): attach this document (`external-web-applications.md`, the bridge section) and the matching sample page of the `trial_study` sample app, and describe what you need.
 2. Write `index.html`: copy the sample's and change its text.
 3. **Try it on a PC:** serve the folder over localhost (for example `python -m http.server 8000` in it) and open `http://localhost:8000/` in Chrome. Without the device the form shows the YAML it would save, and the overlay logs its timeline events to the browser console. Opening the files directly (`file:`) also works for one page, but the browser may then not share saved values between the pages.
-4. **Zip it**, with `index.html`, `study_info.html` and/or `study_active.html` at the top of the zip (images or scripts next to them, referenced with relative paths). Install it as described in *Setup on the device*.
+4. **Zip it**, with `index.html` and any of `study_info.html`, `study_active.html` and `study_end.html` at the top of the zip (images or scripts next to them, referenced with relative paths). Install it as described in *Setup on the device*.
 
-Rules for both pages:
+Rules for all pages:
 
 - **No internet:** keep everything in the zip. The device may have no internet access.
+- **Stay on the app's own pages:** study data (`getStudyInfoYaml()`, the form and findings methods) is given only while the page shown comes from the app's own origin (scheme, host and port). After a page navigates to another site, those methods return `null` / `false`. Frames embedded in the app's page share its access: don't embed pages from elsewhere.
 - **Feature-detect** `window.MvrOverlay`: the pages also run in a PC browser.
 - **Avoid `<select>` drop-down lists:** on the device their list of options can open at the wrong place. Use buttons (radio groups) instead, or a drop-down implemented in HTML+JS.
 
@@ -105,7 +108,7 @@ Rules for both pages:
 
 **Custom** study info lets a site record its own study fields instead of the medical patient fields (**Human** / **Veterinary**). Examples are a clinical trial (Site ID, Visit, Disease Type) or an industrial inspection (Part number, Line, Inspector). The fields are entered in the app's `study_info.html` form. MVR does not need any change for a new set of fields: only the form changes.
 
-Custom study info is **not medical**. It is not used for DICOM, Worklist or PACS, and it is **stored unencrypted**. Do not put patient names, dates of birth or other patient-identifying data into custom fields.
+Custom study info is **not medical**: it is not used for DICOM, Worklist or PACS. Like medical study info, it is stored encrypted on Internal storage. Firmware before FW 261214 stored it unencrypted; studies saved by that firmware keep their unencrypted file until their info is edited. On that older firmware, do not put patient names, dates of birth or other patient-identifying data into custom fields.
 
 #### What the user sees
 
@@ -126,7 +129,7 @@ Custom study info is **not medical**. It is not used for DICOM, Worklist or PACS
 | Study text burned into video and images | yes | no (date/time stamp still follows its own setting) |
 | PACS export, Copy as DCM | available | not available; studies are copied without DCM conversion |
 | NAS export, USB copy | available | available |
-| Study info file | `study_info.yaml`, encrypted on Internal storage | `study_info.yaml`, **unencrypted** |
+| Study info file | `study_info.yaml`, encrypted on Internal storage | the same (studies saved before FW 261214: unencrypted until edited) |
 | Remote App | as before | view and search only, no edit |
 
 If PACS export is already configured when Custom is selected, it stays configured but shows a warning, and studies with custom info are not sent.
@@ -199,6 +202,56 @@ Each tap records one `"ext"` event; MVR adds `ts`, `ev` and `ip`:
 - **Events:** `injectTimelineEvent(JSON.stringify({...}))` returns `false` when there is no active study. `isRecordingActive()` tells whether the device records.
 - Keep the controls small and movable: the live picture is what the user watches.
 
+### Findings at the end of the study
+
+Available from **FW 261214**.
+
+`study_end.html` records the results of the study when it is finished, for any study type (Human, Veterinary, Custom, Study Info off). The page composes them as **Markdown**: a report title, the procedure, the findings from its fields, statistics, the annotations made during the study. The device saves it as `study_end.md` in the study folder (encrypted on Internal storage) and shows it as the **body of the report**, below the study info header. The site decides what the report body says without any change to the device.
+
+#### What the user sees
+
+- **Finish:** **Back** → **Finish study** stops recording and opens the form. The user fills it in and taps **Save**: the findings are saved on every storage of the study, then the study ends as usual (auto report, export). **X** returns to the study without saving; recording stays stopped.
+- **No form** for an empty study (nothing captured), a study finished from the REST API or by holding F3, an emergency log-in, or in the Remote App: the study ends at once, without findings.
+- **Form can't be loaded** (e.g. an `HTTP`/`HTTPS` app whose server is down): the study ends without findings, with the warning "Study finished without findings: study_end.html … could not be loaded". Add them later with **Edit → Findings**.
+- **Edit in Archive:** select one study and tap **Edit**. With a Run in Study app, the device asks **Study info** or **Findings** (only Findings when the study info cannot be edited). Findings opens the form with the saved findings, or empty to add them to a study that has none. **Save** replaces the findings of that study on the storage shown; the Audit Trail records "Findings added" or "Findings edited". A report PDF made before is not changed: tap **Report** to make a new one.
+- **Report:** the findings come on page 1, after the study info and before *Notes before images*. They are left out in *Only images* mode. *Anonymize* does not change them. With *Instant print* (page 1 printed during the study) they come at the end, before *Notes after images*. **Report Settings → Preview** shows a sample findings block when a Run in Study app is enabled.
+
+#### Making the findings page
+
+The page is an ordinary web page, `study_end.html`, using `getStudyEndMarkdown()` / `submitStudyEndMarkdown()` and `getStudyInfoYaml()` (see *Study end: findings* in the bridge section below). The example is `study_end.html` of the `trial_study` sample app. For an AI assistant, attach this document (`external-web-applications.md`, the bridge section) and that example, and adapt this prompt:
+
+```text
+Write a single self-contained study_end.html: the findings page of a "Run in Study" web app for an
+MVR medical video recorder. Use window.MvrOverlay as documented in the attached MVR_webapp_bridge.md
+(getStudyEndMarkdown / submitStudyEndMarkdown / getStudyInfoYaml). Follow the attached study_end.html
+as the example.
+
+Fields:
+1. "Cecum reached" - Yes / No.
+2. "Withdrawal time (min)" - whole number.
+3. "Boston Bowel Prep Score" - 0 to 3 for each of Right, Transverse, Left colon; show the total.
+4. "Complications" - None, Bleeding, Perforation, Other.
+5. "Findings" - free text.
+
+On Save, write Markdown: a title with the visit from getStudyInfoYaml(), the fields as bold
+"Name: value" lines, the total score, and the segment annotations the overlay left in localStorage
+under "trial_study.annotations" as a bullet list. Start it with YAML front matter holding the field
+values and the annotation list, and refill the fields from it when getStudyEndMarkdown() returns text.
+
+Requirements:
+- Dark theme, large text for a 1920x1080 touch screen; accent color #42a8d8.
+- Choices as rows of buttons, never native <select> drop-down lists; no number spinners.
+- Markdown only with headings, bold/italic, lists and horizontal rules (no tables, no images).
+- Never copy patient name, ID or birth date into the Markdown.
+- Without window.MvrOverlay (a PC browser), show the resulting Markdown instead of saving.
+```
+
+Rules for the findings page:
+
+- **Front matter:** keep in it everything needed to write the Markdown again. In Archive, `localStorage` holds values of later studies, so the front matter is the only source of the annotations.
+- **No patient identifiers** in the Markdown: the report header shows them, and *Anonymize* does not filter the findings.
+- **Markdown the report draws:** headings, paragraphs, bold, italic, bullet and numbered lists, horizontal rules. Tables are not drawn as tables, images are not shown.
+
 ### Troubleshooting
 
 | Symptom | Check |
@@ -211,6 +264,14 @@ Each tap records one `"ext"` event; MVR adds `ts`, `ev` and `ip`:
 | Upload fails with "No index.html in zip" | `index.html` must be at the top of the zip, or inside one single folder. |
 | Studies are not sent to PACS / no DCM files | Expected for custom studies; use NAS export or USB copy. |
 | Fields are not shown on a study | The study was started without the form (warning case above). Use **Edit** to add the info. |
+| Finish study ends the study without the findings form | The app has `study_end.html` (exactly this name) and is the first enabled Run in Study app; something was captured in the study; the study was not finished from the REST API or by holding F3. |
+| Edit → Findings shows "Findings unavailable: the "Run in Study" web app has no study_end.html" | Add `study_end.html` to the zip and tap **Upload web**. |
+| "… study_end.html … could not be loaded" | An `HTTP`/`HTTPS` app: check the network and the server. A `LOCAL` app: upload the zip again. |
+| Edit → Findings shows an error instead of the form | The saved findings can't be read (e.g. network storage unreachable). They are not replaced; try again when the storage is available. |
+| A page gets `null` from `getStudyInfoYaml()` on the device | The page is not on the app's own origin (it navigated elsewhere, or redirected to another host or port), or the study has no info. |
+| The overlay's timeline events have no visit | The sample overlay reads the visit with `getStudyInfoYaml()`, which works in the overlay only from FW 261214; older firmware returns `null` there. |
+| Findings missing in the report | The study was finished without the form (see above): add them with **Edit → Findings** in Archive, then make the report again. *Only images* mode leaves them out. |
+| A table in the findings shows as running text | The report does not draw Markdown tables: use a list. |
 
 ## **Custom Web App Packaging & Upload Rules**
 
@@ -265,6 +326,7 @@ When developing custom web applications for MVR, MTR, or MSP devices, follow the
 * **Real-Time Vision-AI Data Stream:** The /ai/events feed delivers continuous live inference results directly from the built-in aiScope vision AI inference engine to the web app for displaying live graphic overlays or diagnostic indicators.  
 * **Custom Medical Timeline Logging:** Web apps can write custom events, markers, and notes into the active medical study's timeline (timeline.ndjson) using native bridge methods (injectTimelineEvent).  
 * **Custom Study Info (FW 261208+):** A Run in Study app's `study_info.html` form reads and submits custom study fields (getStudyInfoYaml() / submitStudyInfoYaml()) when Study Info is set to Custom.  
+* **Findings and Report Body (FW 261214+):** A Run in Study app's `study_end.html` form reads and saves the study findings as Markdown (getStudyEndMarkdown() / submitStudyEndMarkdown()); the report shows them as its body.  
 * **Interactive Touch Gesture Control:** When running as a transparent overlay over active camera views (`study_active.html` of a Run in Study app), web apps can use native gesture reporting (reportInteractive()) to intercept touch inputs while letting underlying native controls remain accessible.
 
 # MVR web-app JavaScript bridge (`window.MvrOverlay`)
@@ -283,7 +345,9 @@ This lets a web page:
 - read the current active **study path**, and
 - read the current **recording status**, and
 - (overlay mode only) opt a touch gesture out of native click-through, and
-- (study info form only) read and submit **custom study info**.
+- (Run in Study pages only) read the **study info** of the study, and
+- (study info form only) submit **custom study info**, and
+- (study end page only) read and save the study's **findings** (`study_end.md`).
 
 The bridge is attached to every external web app configured on the device, over
 both `LOCAL` and `HTTP(S)` schemes. On any other browser the object simply does
@@ -297,36 +361,39 @@ not exist.
 
 ---
 
-## "Run in Study" apps: one app, two pages
+## "Run in Study" apps: one app, three pages
 
 A web app whose **Purpose** is **Run in Study** (Settings → Advanced →
 Connections → External apps; External apps must be enabled) runs with the
-study. It is one app, e.g. one `LOCAL` zip, with up to two pages next to its
+study. It is one app, e.g. one `LOCAL` zip, with up to three pages next to its
 `index.html`:
 
 | Page | Opens | Role |
 |---|---|---|
 | `study_info.html` | on **Start** and on **Edit**, with Study Info set to **Custom** | custom study info form, see *Study Info input* below |
 | `study_active.html` | for the whole study, over the live camera preview (any study type) | transparent overlay, see *Active-study overlay* below |
-| `index.html` | not opened for Run in Study | description page for a PC browser, with links to the two pages to preview them; required in an uploaded zip |
+| `study_end.html` | on **Finish study**, and on **Edit → Findings** in Archive (any study type) | findings form writing `study_end.md`, the report body, see *Study end: findings* below |
+| `index.html` | not opened for Run in Study | description page for a PC browser, with links to the other pages to preview them; required in an uploaded zip |
 
 - Each page is optional. When MVR gets **404 Not Found** for a page, that role
   is skipped: without `study_info.html` a study starts with empty custom info
-  (as if there were no app), without `study_active.html` there is no overlay.
+  (as if there were no app), without `study_active.html` there is no overlay,
+  without `study_end.html` the study finishes without findings.
 - **`study_active.html` must be transparent**, or it hides the camera preview:
   `html, body { background: transparent; }`, and no full-screen opaque elements.
 - Pages are also opened in a PC browser for preview: always feature-detect
   `window.MvrOverlay`.
-- Both pages come from the same origin, so they share `localStorage`: the form
-  can leave values (e.g. the visit) for the overlay to use.
+- All pages come from the same origin, so they share `localStorage`: the overlay
+  can leave values (e.g. annotation counts) for the study end page to use.
 - For an `HTTP`/`HTTPS` app the pages are next to its URL: for
   `https://host/trial/` (or `https://host/trial/index.html`) they are
-  `https://host/trial/study_info.html` and `https://host/trial/study_active.html`.
+  `https://host/trial/study_info.html`, `https://host/trial/study_active.html`
+  and `https://host/trial/study_end.html`.
 - Only the first enabled Run in Study app is used.
 
 A complete example is MediCapture's `trial_study` sample app:
-a clinical trial intake form and annotation buttons over the live view that
-record timeline events. Zip the folder's files and upload them as a `LOCAL` web
+a clinical trial intake form, annotation buttons over the live view that
+record timeline events, and an end-of-study findings form that starts the report. Zip the folder's files and upload them as a `LOCAL` web
 app.
 
 ---
@@ -567,19 +634,53 @@ page of your **Run in Study** app (see above):
 
 Without such an app or page, a study starts with empty custom info.
 
-The fields are stored, unencrypted, in `study_info.yaml` in the study folder.
+The fields are stored in `study_info.yaml` in the study folder, encrypted on
+Internal storage like medical study info (studies saved before FW 261214 keep
+their unencrypted file until their info is edited).
 They are shown as `Key: Value` lines on the Info, Archive and Report screens, and
 Archive search matches them. Custom studies are never sent to PACS or converted
 to DICOM, have no text on video stamps and no ID in folder names; NAS export works.
 
-These methods are active **only** in the form (`study_info.html` opened from
-Start or Edit). In any other page, the overlay included, `getStudyInfoYaml()` returns `null` and
-`submitStudyInfoYaml()` returns `false`.
+`submitStudyInfoYaml()` is active **only** in the form (`study_info.html` opened
+from Start or Edit); in any other page it returns `false`.
 
 ### `window.MvrOverlay.getStudyInfoYaml() -> string | null`
 
-When editing: the study's current `study_info.yaml` as-is (`null` if it has
-none). For a new study: `null`.
+The study info of the study a Run in Study page works on, in the format of
+`study_info.yaml`, for **every study type**:
+
+| Page | Returns |
+|---|---|
+| `study_info.html` | when editing: the study's current `study_info.yaml` as is (`null` if it has none); for a new study: `null` |
+| `study_active.html` (overlay) | the running study's info; it follows an Edit during the study |
+| `study_end.html` | the info of the study being finished or edited |
+| any other page (tiles) | `null` |
+
+`null` also when the study has no info (Study Info off, or a Custom study
+started without the form).
+
+**Own origin only:** this method and the study info / findings methods below
+work only while the page in the WebView comes from the app's own origin
+(scheme, host and port of the Run in Study page MVR opened). A page that
+navigated to another site gets `null` / `false`. Frames inside the app's page
+share its access (Android cannot tell them apart): don't embed other sites.
+
+**Medical studies:** for Human and Veterinary studies the YAML holds the
+patient data (name, ID, birth date, …). Use it only on the device, keep it out
+of `localStorage` and of anything you send elsewhere, and do not copy patient
+identifiers into `study_end.md` (see below). For an `HTTP`/`HTTPS` Run in Study
+app this hands patient data to a page from a server, and to anything that page
+loads: prefer a `LOCAL` app.
+
+Firmware before FW 261214 returns `null` in the overlay.
+
+```yaml
+Type: "HUMAN"
+StudyDate: 1796476800000
+PatientLastName: "Doe"
+PatientFirstName: "John"
+StudyID: "ID-0001"
+```
 
 ### `window.MvrOverlay.submitStudyInfoYaml(yaml) -> boolean`
 
@@ -619,12 +720,97 @@ A complete example form (clinical trial intake) is
 
 ---
 
+## Study end: findings (`study_end.md`)
+
+Available from FW 261214.
+
+The `study_end.html` page of a **Run in Study** app records the results of the
+study, for **every study type** (Human, Veterinary, Custom, Study Info off):
+
+1. Tapping **Finish study** in the End of study dialog stops recording and opens
+   `study_end.html` with a pinned header. **Save** (your page calls
+   `submitStudyEndMarkdown()`) stores the findings, and the study ends: auto
+   report, export. The **X** button returns to the study; nothing is saved.
+2. **Edit** in Archive (one study selected) asks **Study info** or **Findings**;
+   Findings opens the same page with the saved findings, or none to add them.
+   Saving replaces `study_end.md` in that study folder; the Audit Trail records
+   "Findings added" or "Findings edited".
+
+The page does not open for an empty study, for a study finished by the REST API,
+by holding F3, or at an emergency log-in, and not in the Remote App. A missing
+page (404) finishes the study as usual. A page that can't be loaded (HTTP error,
+no connection) finishes the study without findings, with a warning. Make sure
+your page always reaches `submitStudyEndMarkdown()`: a script error leaves the
+user with X (back to the study) only.
+
+The page writes **Markdown**, composed entirely by the page: e.g. a report
+title, the procedure, the findings from its fields, statistics and the
+annotations made during the study. The report shows it as its **body**, on page
+1 after the study info header and before "Notes before images". The study info
+stays in the header. With **Instant print**, page 1 is printed during the study,
+before the findings exist: they then come at the end of the report, before
+"Notes after images".
+
+The file is `study_end.md` in the study folder, encrypted on Internal storage.
+
+### `window.MvrOverlay.getStudyEndMarkdown() -> string | null`
+
+`study_end.html` only. In Archive Edit: the saved `study_end.md` as is,
+front matter included; `null` when the study has none. At Finish: always `null`
+(findings are written once at Finish; keep half-entered values in
+`localStorage` yourself if the user taps X and finishes again).
+
+### `window.MvrOverlay.submitStudyEndMarkdown(markdown) -> boolean`
+
+`study_end.html` only (`false` elsewhere). Saves `markdown` as `study_end.md`
+as is and closes the page: Finish continues to end the study, Archive returns
+to the list. MVR does not check or change the text.
+
+**Front matter.** Start the Markdown with a YAML front matter block holding
+everything the page needs to write the Markdown again, not only the field
+values: in Archive, values the overlay left in `localStorage` belong to later
+studies. MVR removes the block before rendering and otherwise ignores it.
+
+```markdown
+---
+"Cecum reached": "Yes"
+"Withdrawal time (min)": "8"
+Segments: "Illeum: Landmarked; R.Colon: Landmarked; Rectum: Inaccessible"
+---
+# Colonoscopy, Visit 20th week
+
+**Cecum reached:** Yes
+**Withdrawal time:** 8 min
+
+## Segments
+
+- Illeum: Landmarked
+- R.Colon: Landmarked
+- Rectum: Inaccessible
+```
+
+**Markdown in the report:** headings, paragraphs, **bold** and *italic*,
+bullet and numbered lists, and horizontal rules. Tables are not drawn as tables
+(their cells run together as text), images are not shown and links show as
+text: use lists instead.
+
+**Patient data:** the report's *Anonymize* mode replaces the header's patient
+fields, not the findings. Do not copy patient identifiers (name, ID, birth
+date) from `getStudyInfoYaml()` into the Markdown; the header shows them.
+*Only images* mode leaves the findings out.
+
+A complete example is
+`study_end.html` of the `trial_study` sample app.
+
+---
+
 ## Compatibility
 
 - Always feature-detect (`window.MvrOverlay?.method`) — the object is absent in
   ordinary browsers and on MVR firmware predating this bridge.
-- The bridge is read-only except `injectTimelineEvent()` (adds a timeline event)
-  and `submitStudyInfoYaml()` (study info form only).
+- The bridge is read-only except `injectTimelineEvent()` (adds a timeline event),
+  `submitStudyInfoYaml()` (study info form only) and `submitStudyEndMarkdown()`
+  (study end page only).
 - Avoid native `<select>` drop-down lists. In the MVR WebView (seen on
   Android 12, WebView 158) the list of options sometimes opens at the top left
   of the page at full width, briefly or until closed. When the list is moved

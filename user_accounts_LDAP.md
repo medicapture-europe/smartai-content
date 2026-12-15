@@ -76,7 +76,7 @@ Tap an entry to see its full text.
 |---|---|
 | **System** | Device start, shutdown and reboot; user log-in and log-out; wrong password attempts; emergency log-in; remote log-in; Remote Control sessions (started, ended with the reason, denied, not allowed in time; FW 261212+); time changes; firmware updates; activation keys |
 | **Study** | Study start and finish; recording started and stopped; images captured; streaming start and stop; worklist queries |
-| **Archive** | Files copied, deleted or uploaded (PACS, network storage); PDF reports; printing; upload errors |
+| **Archive** | Files copied, deleted or uploaded (PACS, network storage); findings added or edited in Archive (FW 261214+); PDF reports; printing; upload errors |
 | **Settings** | Each settings change (the setting's name and new value); settings backup, restore and reset to defaults |
 | **Maintenance** | Storage formatting; Audit Trail exported, sent or erased |
 | **Error** | Application crashes; storage and network failures; recording problems |
