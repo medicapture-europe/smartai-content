@@ -1,7 +1,7 @@
 # FilmGrid
 
 Available since firmware FW 261210.
-FilmGrid turns a paused video into a 3 × 3 grid of nine video frames. The current frame sits in the center. Four frames before it and four frames after it surround it (consecutive frames, or every 2nd to 4th frame), so you can see what happened just before and just after a moment without scrubbing back and forth.
+FilmGrid turns a paused video into a 3 × 3 grid of nine video frames. The current frame sits in the center. Four frames before it and four frames after it surround it (consecutive frames, or every 2nd, 3rd, 4th or 6th frame), so you can see what happened just before and just after a moment without scrubbing back and forth.
 
 ## Why use FilmGrid
 
@@ -16,7 +16,7 @@ FilmGrid helps with endoscopic evaluations such as **videostroboscopy**, **laryn
 1. Open a recorded video and **pause** it.
 2. Tap the **FilmGrid** button (3 × 3 squares icon) in the left control column, above the `<1` frame-step button.
 3. The grid appears, centered on the paused frame.
-4. Choose the frame spacing (**1**, **2**, **3** or **4**) in the pill above the button.
+4. Choose the frame spacing (**1**, **2**, **3**, **4** or **6**) in the pill above the button.
 5. Tap the FilmGrid button again to return to the single frame, or press **Play** to resume playback.
 
 ## Grid layout
@@ -30,7 +30,7 @@ With spacing **S**, the cells show these frame offsets from the current frame:
 | +2S | +3S | +4S |
 
 - Read the cells left to right, top to bottom, like text: time runs forward.
-- **Spacing 1** shows nine consecutive frames. **Spacing 4** covers 33 frames, so you see a longer span at lower time resolution.
+- **Spacing 1** shows nine consecutive frames. **Spacing 6** covers 49 frames (about 1.6 s at 30 fps), so you see a longer span at lower time resolution.
 - A thin white line edged in black separates the cells, so the border shows on dark and bright frames alike. The grid has no labels, timestamps or highlight, so nothing covers the anatomy.
 - The grid is scaled to fit between the side controls and above the playbar, so no control covers a cell. The rest of the screen is black. The folder and file name are hidden while the grid is on.
 - Near the start or end of the video, cells outside the video are solid black.
@@ -43,7 +43,8 @@ All the usual review controls keep working and move the grid:
 | Action | Effect in FilmGrid |
 |---|---|
 | Drag or tap the **seekbar** | Re-centers the grid on the new time, moving in whole steps (the spacing in frames). While dragging, the grid keeps updating: each new set of frames shows as soon as it is decoded, then the newest thumb position is decoded next. |
-| `<1` / `1>` buttons, or `[` `]` `-` `+` and the media previous/next keys | Moves the grid by one **step**: the spacing in frames (1 to 4). Eight cells shift over and one new frame comes in at the start or end. Long press on `<1` / `1>` plays the grid backward or forward at **4 fps**. |
+| `<1` / `1>` buttons, or `[` `]` `-` `+` and the media previous/next keys | Moves the grid by one **step**: the spacing in frames (1, 2, 3, 4 or 6). Eight cells shift over and one new frame comes in at the start or end. Touch and hold `<1` / `1>`, or hold one of these keys, to keep stepping, two steps a second, until you let go (this also works on the single frame while paused). |
+| Frame number under the seekbar | Shows the number of the **center** frame (on the single frame: the frame on screen), counted from 1. |
 | `<` / `>` tag buttons, `,` `.` keys, or tapping a tag on the timeline | Jumps to the **exact** tagged frame, even in videos with long keyframe intervals. |
 | **Tap a cell** | Makes that frame the new center. Tapping the center cell does nothing. |
 | **Fullscreen** | Hides the controls and enlarges the grid to the whole screen. A tap restores the controls and does not re-center the grid. |

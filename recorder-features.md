@@ -9,7 +9,7 @@
 - Storage for recordings can be selected from the Internal Storage, USB Storage, and Network Storage (NAS).
 - Parallel recording, when two video inputs can be combined into a single Picture-in-Picture composite video or recorded independently.
 - Smart workflow including Study management, patient information input, and editing, video recording with simultaneous image capturing, file archive, review of the recordings with the ability to edit and annotate images, create PDF reports, trim videos, copy or delete recordings.
-- FilmGrid (FW 261210+): a paused video shown as a 3 × 3 grid of nine frames around the current frame, for frame-by-frame review of swallowing studies (FEES, MBSS) and vocal folds (videostroboscopy, laryngoscopy).
+- FilmGrid (FW 261214+): a paused video shown as a 3 × 3 grid of nine frames around the current frame, for frame-by-frame review of swallowing studies (FEES, MBSS) and vocal folds (videostroboscopy, laryngoscopy).
 - Manual input of the patient data, procedure description, and surgeon name and notes.
 - Automatic Video Repair (AVR), ensuring that videos are not lost if the recorder loses power or when a USB stick is accidentally removed during a recording session.
 - USB Storage Disablement feature for health care facilities with the restricted use of removable storage
@@ -69,7 +69,7 @@ It's important to note that the device's Serial Number is only printed on the la
 - Speed control buttons look like "<< " and ">>":
   Speed control buttons look like "<< " and ">>":
   
-  - During Pause, these buttons change into "<1" and ">1" for frame-by-frame stepping. Long press on "<1" or ">1" plays the video backward or forward at **4 fps** (4 frames per second). In FilmGrid they move the grid by one step (the grid spacing, 1–4 frames).
+  - During Pause, these buttons change into "<1" and ">1" for frame-by-frame stepping. Long press on "<1" or ">1" plays the video backward or forward at **4 fps** (4 frames per second). In FilmGrid they move the grid by one step (the grid spacing, 1–6 frames).
 
 - Touch button functions are duplicated by the keys "-" and "+":
   Touch button functions are duplicated by the keys "-" and "+":
@@ -80,7 +80,7 @@ It's important to note that the device's Serial Number is only printed on the la
 ### FilmGrid Frame Grid Review of MVR and MTR series devices (FW 261210+)
 
 - FilmGrid turns a **paused** video in playback review into a **3 × 3 grid** of nine frames: the current frame in the center, four frames before and four after it.
-- **Frame spacing 1, 2, 3 or 4**: consecutive frames, or every 2nd to 4th frame (spacing 4 spans 33 frames).
+- **Frame spacing 1, 2, 3, 4 or 6**: consecutive frames, or every 2nd to 4th frame (spacing 4 spans 33 frames).
 - Clinical use: **FEES** and **MBSS** swallowing studies (swallow onset, bolus transit, penetration or aspiration, residue), **videostroboscopy** and **laryngoscopy** (vibration phases, glottic closure, mucosal wave).
 - Open it with the **FilmGrid** button (3 × 3 squares icon) in the left control column, above the `<1` button; choose the spacing in the pill above the button.
 - Navigation: the `<1` / `1>` buttons and the `-` `+` keys move the grid by one step (the spacing); dragging the seekbar moves it in whole steps; tag buttons jump to the exact tagged frame; tapping a cell makes it the new center.

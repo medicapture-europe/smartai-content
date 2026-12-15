@@ -270,7 +270,7 @@ For now, the timeline is best understood as **supplementary annotation data**: a
   - Snapshots from Video.
   - Video trimming and splitting, multi-video merging; edited video is saved in a separate file.
 
-- FilmGrid (FW 261210+) in video playback review: pause a video and tap the FilmGrid button (3 × 3 squares icon) to see a 3 × 3 grid of nine frames around the current frame, with spacing 1–4 frames. Step the grid with `<1` / `1>`, drag the seekbar, jump to tags or tap a cell to re-center; zoom and pan apply to all nine cells; Snapshot saves the whole grid as one image. Used for frame-by-frame review of FEES, MBSS, videostroboscopy and laryngoscopy. Details: [FilmGrid](https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/filmgrid.md).
+- FilmGrid (FW 261214+) in video playback review: pause a video and tap the FilmGrid button (3 × 3 squares icon) to see a 3 × 3 grid of nine frames around the current frame, with spacing 1–6 frames. Step the grid with `<1` / `1>`, drag the seekbar, jump to tags or tap a cell to re-center; zoom and pan apply to all nine cells; Snapshot saves the whole grid as one image. Used for frame-by-frame review of FEES, MBSS, videostroboscopy and laryngoscopy. Details: [FilmGrid](https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/filmgrid.md).
 
 - In Report Edit mode, you can finalize and customize the medical report before saving it as a PDF or printing it. Changes to orientation, layout, page size, and mode are remembered as the new defaults, while notes edited on the Report screen apply to the current report only. The following features and customization options are available:
   
