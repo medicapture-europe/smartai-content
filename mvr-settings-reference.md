@@ -170,6 +170,15 @@ Video/Audio
       - Stream quality: Normal (default, a quarter of the recording bitrate), Super (the recording bitrate, e.g. remote presentations).
       - An amber warning at the top of the screen when recording (dual storage, parallel recording) plus the stream may exceed the video encoders (2× 4K60).
     
+    - Remote Control (FW 261212+). See, hear and control the recorder's whole screen from a web browser at https://<recorder address>:3334/screen; needs Use https On.
+      
+      - Remote Control: Off (default)/On.
+      - Ask on device (each session must be allowed at the recorder): Off/On (default).
+      - Sound (send what the speakers play): Off/On (default).
+      - Remote Control resolution (maximum, never above the display's): 1080p, 720p (default), 480p.
+      - Remote Control frame rate: 60, 30 (default), 15, 5 fps.
+      - Remote Control quality: Normal (default), Super (4 times the bitrate).
+    
     - API access. Password for the non-blocking API access. Allows simultaneous local use and remote API control.
   
   - External Apps

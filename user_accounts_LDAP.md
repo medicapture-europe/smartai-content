@@ -19,7 +19,7 @@ As of firmware release FW220602, User Roles can be assigned. The ADMIN role mus
 
 - ADMIN: User that has access to all parts of the MVR. At least one user account must be created as ADMIN. MVR checks this and ensures that this condition is met. Only ADMIN has access to Advanced Settings, including setup screens for Connections, Storage Rules, Update and Default, User Accounts, Activation keys, Audit Trail.  
 - USER: Standard user. Limitation: Access to Advanced Settings is blocked.  
-- GUEST: Limited to access Archive for reviewing only.
+- GUEST: Limited to access Archive for reviewing only. Cannot use Remote Control (FW 261212+), which needs an ADMIN or USER account.
 
 All user roles allow connecting to the device stream using a web browser. Emergency login is a unique role called “Break the glass.”: Anybody who can log in from the home screen can create a study but has no rights to do anything else. Emergency User is not configurable.
 
@@ -74,7 +74,7 @@ Tap an entry to see its full text.
 
 | Category | Examples |
 |---|---|
-| **System** | Device start, shutdown and reboot; user log-in and log-out; wrong password attempts; emergency log-in; remote log-in; time changes; firmware updates; activation keys |
+| **System** | Device start, shutdown and reboot; user log-in and log-out; wrong password attempts; emergency log-in; remote log-in; Remote Control sessions (started, ended with the reason, denied, not allowed in time; FW 261212+); time changes; firmware updates; activation keys |
 | **Study** | Study start and finish; recording started and stopped; images captured; streaming start and stop; worklist queries |
 | **Archive** | Files copied, deleted or uploaded (PACS, network storage); PDF reports; printing; upload errors |
 | **Settings** | Each settings change (the setting's name and new value); settings backup, restore and reset to defaults |

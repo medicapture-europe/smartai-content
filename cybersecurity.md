@@ -458,4 +458,5 @@ The MTR recorder uses a proprietary hardened operating system designed for maxim
 
 - Services Off by Default: To minimize the attack surface and ensure a secure "out-of-the-box" experience, all network services (such as Remote Access, DICOM, and HL7) are turned off by default. They must be explicitly enabled and configured by an administrator.
 - Remote Access: When enabled, it requires a unique password.
+- Remote Control (FW 261212+; the recorder's whole screen in a web browser): off by default, HTTPS only (port 3334), Admin or User account or the Remote Access password (no Guests), one session at a time. By default each session must be allowed at the recorder, where a banner names the remote user and address and can end the session. Sessions end after 15 minutes without input and are recorded in the Audit Trail.
 - NTP (Network Time Protocol): Automatically synchronizes the clock with hospital time servers. Accurate time-stamping is critical for security and medical records.

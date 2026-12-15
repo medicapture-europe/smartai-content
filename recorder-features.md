@@ -58,6 +58,7 @@ It's important to note that the device's Serial Number is only printed on the la
   - Video and audio streaming;
   - Integration with hospital information and imaging systems via optional DICOM upgrade package AKDICOM;
   - Remote control over the network from the web browser, tablet, or smartphone with MVR Remote App or API;
+  - **Remote Control** (FW 261212+, MVR435/436/450/460, MTR133/156/245): see, hear and operate the recorder's whole screen from a web browser over HTTPS, also during a study (see mvr-remote-ctl-stream.md);
   - The ability to connect wireless BT devices: BT headsets for audio recording, BT HID devices for UI.
 
 ### Video Playback Speed Control Feature of MVR and MTR series devices

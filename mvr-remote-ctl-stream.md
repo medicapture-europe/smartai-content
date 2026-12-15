@@ -1,6 +1,6 @@
 # Remote Access to MVR and MTR series devices
 
-MVR device can be controlled remotely from the external PC browser to perform "MVR Remote Configuration" by administrator IT personel; from the remote tablet or smartphone with the MVR Remote App installed for users and administrators; from remote IT device via APIs. Remote Access is disabled by default and may be enabled from Settings / Connections / Remote Access screen: tap slider to enable Remote Access and enter password. When enabled, device can be accessed using IP address and port 3333\. Full URL is shown on the screen. Note to MVR Lite (MVR400): For remote access to MVR Lite (MVR400), the Connect Package needs to be installed (consisting of the USB-LAN adapter and Network activation key).
+MVR device can be controlled remotely from the external PC browser to perform "MVR Remote Configuration" by administrator IT personel; from a web browser showing the recorder's whole screen with **Remote Control** (FW 261212+, see Remote Control below); from the remote tablet or smartphone with the MVR Remote App installed for users and administrators; from remote IT device via APIs. Remote Access is disabled by default and may be enabled from Settings / Connections / Remote Access screen: tap slider to enable Remote Access and enter password. When enabled, device can be accessed using IP address and port 3333\. Full URL is shown on the screen. Note to MVR Lite (MVR400): For remote access to MVR Lite (MVR400), the Connect Package needs to be installed (consisting of the USB-LAN adapter and Network activation key).
 
 ### MVR Remote Configuration of MVR and MTR series devices
 
@@ -117,6 +117,112 @@ After you close the MVR Remote App, Open the App MVR local archive. You can view
 The MVR Remote App needs to be installed on the tablet. The latest version of the MVR Remote App can be found on MediCapture website. Download the MVR Remote.apk file, copy it to a USB stick, and connect the USB stick to your tablet (you may need a USB type A to USB type C adapter); Browse the USB stick and tap on the .apk file to install or update the app.
 
 
+# Remote Control: see and control the recorder's whole screen from a web browser
+
+Available from **FW 261212** on MVR435, MVR436, MVR450, MVR460, MTR133, MTR156 and MTR245. The first firmware called it **Remote Screen**; Snapshot, Record and 60 fps need firmware later than FW 261212.
+
+Remote Control shows the recorder's whole screen in a web browser on a PC, Mac, tablet or phone, plays its sound, and lets the remote person operate it with mouse, touch and keyboard. Nothing is installed on the PC or tablet. It works at any time, with or without a study, and also on recorders without a screen attached.
+
+**Which remote feature is which:**
+
+| Feature | Address or app | What it is for | Local use of the recorder |
+|---|---|---|---|
+| **Remote Control** (FW 261212+) | `https://<recorder address>:3334/screen` | See, hear and operate the whole screen in a browser | Continues; both sides see and operate the same screen |
+| **MVR Remote Configuration** | `:3333/config` | Settings, files and firmware for IT administrators | Blocked during the session; needs the home screen |
+| **Streaming** (Watch Live Video) | `:3333/stream` | Watch the live camera video of a study, up to 4 viewers, no control | Continues |
+| **MVR Remote App** | Android app | Operate the recorder from an Android tablet or phone | See MVR Remote App above |
+
+## Turn on Remote Control
+
+On the recorder: **Settings → Advanced → Connections → Remote Access**. Turn on **Remote access** and **Use https**, then **Remote Control** (next to Streaming). Its options show once it is on. The same settings are in the browser Remote Configuration (`/config`, Remote access), for recorders without a screen.
+
+| Setting | What it does | Default |
+|---|---|---|
+| **Remote Control** | Allows sessions | Off |
+| **Ask on device** | Someone at the recorder must allow each session. Turn off for recorders without a screen | On |
+| **Sound** | Sends what the speakers play: video and audio playback, the recorder's own sounds, and, with audio monitoring on, the microphone. Other Android system sounds are not sent | On |
+| **Remote Control resolution** | 1080p, 720p or 480p; only sizes up to the display's are offered | 720p |
+| **Remote Control frame rate** | 60, 30, 15 or 5 fps; 60 fps uses twice the video encoder capacity of 30 fps | 30 fps |
+| **Remote Control quality** | Normal, or Super (4 times the bitrate, for a fast network) | Normal |
+
+**HTTPS is required.** Without it the settings show "Remote Control needs HTTPS: turn on Use HTTPS" and every session is refused.
+
+## Connect with Remote Control
+
+1. Open `https://<recorder address>:3334/screen` (e.g. https://192.168.1.233:3334/screen), or the **Remote Control** link on the recorder's home page in the browser. The recorder's certificate is self-signed: accept the browser's warning once.
+2. Sign in with a user account of role **Administrator** or **User**, or with an empty user name and the Remote Access password. **Guests** and the API password are refused.
+3. With **Ask on device** on, the recorder asks for 60 seconds whether to allow this user and address to view and control the screen and use its clipboard. Anyone at the recorder may answer; no sign-in is needed there.
+4. While the session runs, a banner on the recorder shows the user and address. Its **End** button stops the session. Drag the banner if it covers something.
+
+Browsers: current Chrome, Edge, Firefox and Safari (macOS; iPhone and iPad with iOS 17.1 or later).
+
+## Remote Control mouse, touch and keyboard
+
+| On the PC or tablet | On the recorder |
+|---|---|
+| Click or touch | Tap |
+| Drag | Swipe |
+| Several fingers (tablet) | Multi-touch, e.g. pinch to zoom |
+| Trackpad pinch, or Ctrl + mouse wheel | Pinch to zoom around the pointer |
+| Mouse wheel | Scroll |
+| Right click, or toolbar **Back** | Back |
+| Typing | Typed with the PC's keyboard layout, any language |
+| Ctrl/Alt/Shift combinations, arrows, Enter, Esc, function keys | Sent as keys |
+| Ctrl+V (⌘V on a Mac) | Pastes the PC's clipboard into the focused field |
+| Copy on the recorder | Arrives in the PC's clipboard; if the browser wants a click, use **Copy device clipboard** |
+
+Click the picture first so that it receives the keyboard. Home, Power, Windows/Command key shortcuts and Alt+Tab are not sent. In fullscreen, Esc goes to the recorder where the browser allows it (hold Esc to leave fullscreen).
+
+The toolbar has Back, Snapshot, Record, sound on/off, fullscreen and End. On iPhone, fullscreen fills the browser window instead; the top-right button leaves it.
+
+## Remote Control Snapshot and Record (firmware later than FW 261212)
+
+- **Snapshot** downloads the picture to the PC as `snapshot_<date>_<time>.png`.
+- **Record** saves the picture and sound on the PC as an MP4 file (H.264, with AAC sound when sound is sent): `remote_control_<date>_<time>.mp4`. Press it again to stop and save. The recording is also saved when the session ends. Long recordings are split into files of 250 MB each, with a gap of up to a second between files.
+- Nothing is recorded on the recorder. The files on the PC can show patient information: handle them according to local data security regulations.
+- The files are copies of the screen at the Remote Control resolution.
+
+## When a Remote Control session ends
+
+- **End** on the web page or on the recorder's banner.
+- The page is closed, or the connection is lost for 45 seconds.
+- 15 minutes without any input.
+- Remote Control is turned off, or the recorder's web server stops.
+
+## Remote Control rules and security
+
+- Off by default, HTTPS only, administrator or user role only.
+- **One session at a time.** Another sign-in gets "Remote Control is in use by <user>".
+- The remote person is not signed in to the recorder itself. If the recorder shows its login screen, sign in there as at the device.
+- A session does not interrupt a study, streaming or Remote Configuration.
+- Every session is in the **Audit Trail**, System category: started, ended (with the reason), denied, or not allowed in time, each with user and address.
+
+## Remote Control and video encoder capacity
+
+Remote Control uses a video encoder of its own, in addition to recording and streaming. While it is on, a settings change that would need more than the recorder's encoders can do (two 4K60 videos in total, e.g. dual 4K storage or parallel recording plus streaming plus Remote Control) is **refused**: "Not changed: with Remote Control on, this would exceed the video encoders (2× 4K60)". Lower the Remote Control resolution or frame rate, the streaming settings or a storage's recording resolution. If restored settings are already over the limit, new sessions get "Video encoders are busy" until the settings are changed.
+
+## Remote Control delay (latency)
+
+The browser keeps the picture about 0.1–0.2 s behind the newest picture it has received; the recorder's encoding and the network come on top. Sound adds about 0.1 s: turn **Sound** off in the settings for the quickest response.
+
+## Remote Control troubleshooting
+
+| Message or symptom | Cause and fix |
+|---|---|
+| "Remote Control needs HTTPS" | Turn on Use https in Remote Access and open the page at its `https://…:3334` address |
+| "Remote Control is off" | Turn on Remote Control in Remote Access |
+| "This account can't use Remote Control" | Sign in as an administrator or user, not as a guest |
+| "Remote Control is in use by …" | Someone else has a session; they or someone at the recorder must end it |
+| "Not allowed: denied at the device" / "not allowed at the device in time" | Ask someone at the recorder to tap Allow, or turn off Ask on device |
+| "Video encoders are busy" | See Remote Control and video encoder capacity above |
+| No sound | Sound is off in the settings, or the browser muted it: use the sound button |
+| Text copied in another app on the recorder doesn't reach the PC | Android lets only the app in front read the clipboard; copying inside the MVR app works |
+| "This browser does not support the required video codec" | Use a current Chrome, Edge, Firefox or Safari |
+| Picture is soft or text is hard to read | Raise Remote Control resolution or set quality to Super |
+| Picture lags | Turn Sound off, lower the frame rate or resolution, or set quality to Normal |
+| Picture stutters at 60 fps | The network or the PC can't keep up: use 30 fps |
+
+
 # Medical Video Recorder Streaming Setup and User Guide for MVR and MTR series devices
 
 ## Overview of Video Streaming for MVR and MTR series devices
@@ -155,7 +261,8 @@ Streaming activation is secure, requiring a password-protected user account on t
 - Viewing options on the WEB browser:
   - Full-screen view
   - Picture-in-picture overlay
-  - Snapshot option (if supported by the browser with right mouse button function)
+  - Snapshot (downloads a PNG file)
+  - Record (firmware later than FW 261212): saves the live video on the PC as `live_video_<date>_<time>.mp4`; also saved when the study ends or the camera signal is lost. Nothing is recorded on the recorder.
 - Maximum simultaneous stream viewers: **4**. A viewer is identified by user name and IP address and can watch one stream at a time; a 5th viewer is refused.
 - Streaming never slows down recording. A viewer whose network is too slow skips frames until the next key frame, without affecting the other viewers. A viewer that disconnects is removed from the viewer list at once; a viewer that stays connected but receives nothing for 30 seconds is dropped, freeing its place.
 
@@ -164,6 +271,8 @@ Streaming activation is secure, requiring a password-protected user account on t
 The video encoders of the recorder handle **two 4K60 videos at the same time** in total. Recording to two storages (dual storage) or parallel recording of two cameras, at 4K, together with a high stream setting can need more. The recorder then shows an amber warning at the top of the settings screens **Remote Access**, **Storage** (resolution limits) and **Video Input** (parallel recording): "Recording and streaming may exceed the video encoders (2× 4K60)". The browser remote configuration shows the same message after saving one of these settings. The warning assumes a 4K 60 Hz camera and changes nothing; to clear it, lower the stream resolution or frame rate, lower a storage's recording resolution, or turn off dual storage or parallel recording.
 
 Examples: 4K + 1080p storages with a 1080p60 stream: no warning. 4K + 1080p storages with a 2160p60 stream: warning. Two 4K storages, or 4K with parallel recording: warning with any stream setting.
+
+While **Remote Control** (FW 261212+) is on, it needs encoder capacity too, and settings over the limit are refused instead of only warned about (see Remote Control and video encoder capacity).
 
 ## Requirements
 

@@ -348,6 +348,7 @@ MTR device features an Automatic Video Repair Function, patented by MediCaptureÂ
 The MTR offers flexible options for remotely managing recorders to suit different clinical and technical needs.
 
 - It is possible to control the device directly from an Android tablet using our dedicated MVR Remote App, which lets you manage recordings, take snapshots, and review the study archive.
+- With **Remote Control** (FW 261212+, MVR435/436/450/460, MTR133/156/245), the recorder's whole screen can be seen, heard and operated from a web browser at `https://<recorder address>:3334/screen`, with or without a study and without installing anything. By default each session must be allowed at the recorder.
 - For advanced system integration, MTR supports remote control via a comprehensive API over either a LAN (HTTP) or RS232 serial connection, enabling automated workflows for starting studies, capturing media, and managing PACS communication. Contact MediCapture for API documentation.
 - Additionally, IT administrators can utilize the remote web configuration interface through a standard browser to securely manage device settings, network parameters, and system status from any workstation on the network.
 - All remote services are disabled by default for security reasons. When necessary, enable and assign passwords for the remote access.
