@@ -199,7 +199,11 @@ The toolbar has Back, Snapshot, Record, sound on/off, fullscreen and End. On iPh
 
 ## Remote Control and video encoder capacity
 
-Remote Control uses a video encoder of its own, in addition to recording and streaming. While it is on, a settings change that would need more than the recorder's encoders can do (two 4K60 videos in total, e.g. dual 4K storage or parallel recording plus streaming plus Remote Control) is **refused**: "Not changed: with Remote Control on, this would exceed the video encoders (2× 4K60)". Lower the Remote Control resolution or frame rate, the streaming settings or a storage's recording resolution. If restored settings are already over the limit, new sessions get "Video encoders are busy" until the settings are changed.
+Remote Control uses a video encoder of its own, in addition to recording and streaming. How the capacity (two 4K60 videos in total) is used up is explained in "Video encoder capacity: recording, streaming and Remote Control" below.
+
+From **FW 261222** no setting is refused because of encoder capacity: the settings only show a warning. If no encoder is free when a session starts, the session ends with "the picture can't start (video encoders busy?)". Lower the Remote Control resolution or frame rate, or the recording settings.
+
+Earlier firmware with Remote Control (from FW 261212) refused settings over the limit ("Not changed: with Remote Control on, this would exceed the video encoders (2× 4K60)") and new sessions ("Video encoders are busy").
 
 ## Remote Control delay (latency)
 
@@ -214,7 +218,7 @@ The browser keeps the picture about 0.1–0.2 s behind the newest picture it has
 | "This account can't use Remote Control" | Sign in as an administrator or user, not as a guest |
 | "Remote Control is in use by …" | Someone else has a session; they or someone at the recorder must end it |
 | "Not allowed: denied at the device" / "not allowed at the device in time" | Ask someone at the recorder to tap Allow, or turn off Ask on device |
-| "Video encoders are busy" | See Remote Control and video encoder capacity above |
+| "the picture can't start (video encoders busy?)"; before FW 261222: "Video encoders are busy" | See Remote Control and video encoder capacity above |
 | No sound | Sound is off in the settings, or the browser muted it: use the sound button |
 | Text copied in another app on the recorder doesn't reach the PC | Android lets only the app in front read the clipboard; copying inside the MVR app works |
 | "This browser does not support the required video codec" | Use a current Chrome, Edge, Firefox or Safari |
@@ -266,13 +270,46 @@ Streaming activation is secure, requiring a password-protected user account on t
 - Maximum simultaneous stream viewers: **4**. A viewer is identified by user name and IP address and can watch one stream at a time; a 5th viewer is refused.
 - Streaming never slows down recording. A viewer whose network is too slow skips frames until the next key frame, without affecting the other viewers. A viewer that disconnects is removed from the viewer list at once; a viewer that stays connected but receives nothing for 30 seconds is dropped, freeing its place.
 
-## Stream settings and recording: encoder capacity
+## Video encoder capacity: recording, streaming and Remote Control
 
-The video encoders of the recorder handle **two 4K60 videos at the same time** in total. Recording to two storages (dual storage) or parallel recording of two cameras, at 4K, together with a high stream setting can need more. The recorder then shows an amber warning at the top of the settings screens **Remote Access**, **Storage** (resolution limits) and **Video Input** (parallel recording): "Recording and streaming may exceed the video encoders (2× 4K60)". The browser remote configuration shows the same message after saving one of these settings. The warning assumes a 4K 60 Hz camera and changes nothing; to clear it, lower the stream resolution or frame rate, lower a storage's recording resolution, or turn off dual storage or parallel recording.
+The video encoders of the recorder handle **two 4K60 videos at the same time** in total (2× 4K60). Recording, streaming and Remote Control share this capacity.
 
-Examples: 4K + 1080p storages with a 1080p60 stream: no warning. 4K + 1080p storages with a 2160p60 stream: warning. Two 4K storages, or 4K with parallel recording: warning with any stream setting.
+**How much one video uses** depends on its resolution and frame rate (pixels per second), not on its bitrate or quality. 4K60 = 1.0, and the total available is 2.0:
 
-While **Remote Control** (FW 261212+) is on, it needs encoder capacity too, and settings over the limit are refused instead of only warned about (see Remote Control and video encoder capacity).
+| Encoded video | 60 fps | 30 fps | 15 fps |
+|---|---|---|---|
+| 2160p (4K) | 1.0 | 0.5 | 0.25 |
+| 1080p | 0.25 | 0.125 | 0.06 |
+| 720p | 0.11 | 0.06 | 0.03 |
+| 480p | 0.05 | 0.025 | 0.01 |
+
+**What uses an encoder:**
+
+- **Recording to one storage:** one encoder.
+- **Dual storage, same recording settings** (FW 261222+): **one shared encoder**. The video is encoded once and written to both storages, so the second storage uses no extra capacity. This applies when both files come out with the same resolution, frame rate, codec and bitrate, e.g. both storages at 2160p. Different resolution limits also share when the result is the same, e.g. limits 2160p and 1080p with a 1080p camera.
+- **Dual storage, different settings** (e.g. 2160p + 1080p): one encoder per storage. Before FW 261222 dual storage always used two encoders.
+- **Parallel recording** of two cameras (single storage only): one encoder per camera.
+- **Streaming:** one encoder for all viewers; more viewers use more network, not more encoder capacity. With stream sound allowed, the MVR Remote App live preview uses a separate encoder with the same stream settings; the warning does not count it.
+- **Remote Control** (FW 261212+): one encoder of its own.
+
+**The warning.** When the settings may need more than 2.0, an amber warning is shown at the top of the settings screens **Remote Access**, **Storage** (resolution limits) and **Video Input** (parallel recording): "Recording with streaming or Remote Control may exceed the video encoders (2× 4K60)" (before FW 261222: "Recording and streaming may exceed the video encoders (2× 4K60)"). The browser remote configuration shows the same message after saving one of these settings. It is only a warning and changes nothing.
+
+The warning is an estimate for the worst case (FW 261222+):
+
+- total = recording + the bigger one of streaming and Remote Control (they are not expected to be used at the same time; if they are, both use capacity);
+- recording is counted at 60 fps with a 4K camera (1080p on recorders without the 4K function), whatever camera is connected;
+- storages with the same resolution limit count once; parallel recording counts twice;
+- it appears only when streaming or Remote Control is enabled.
+
+| Recording | Streaming or Remote Control | Total | Warning |
+|---|---|---|---|
+| One storage 2160p | Stream 2160p60 | 1.0 + 1.0 = 2.0 | No |
+| Two storages, both 2160p | Stream 2160p60 | 1.0 + 1.0 = 2.0 | No |
+| Storages 2160p + 1080p | Stream or Remote Control 1080p60 | 1.25 + 0.25 = 1.5 | No |
+| Storages 2160p + 1080p | Stream 2160p60 | 1.25 + 1.0 = 2.25 | Yes |
+| Parallel recording at 2160p | Any | 2.0 + any | Yes |
+
+**If the capacity is exceeded,** the video that starts last (recording, stream or Remote Control) may fail to start. To free capacity: set both storages to the same resolution, lower the stream or Remote Control resolution or frame rate, lower a storage's recording resolution, or turn off parallel recording.
 
 ## Requirements
 

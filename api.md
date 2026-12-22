@@ -1272,7 +1272,7 @@ The bitrate follows from them: a quarter of what a recording of that size and fr
 `streaming_quality` 1 (super, e.g. for remote presentations). The recording codec and quality settings don't apply:
 the stream is always H.264.
 All watchers share one encoder, so a change applies when streaming starts again after the last watcher left.  
-The video encoders handle two 4K60 streams in total. When recording (dual storage or parallel recording) plus the stream
+The video encoders handle two 4K60 streams in total. When recording (two storages with different resolutions, or parallel recording) plus the stream
 may need more (assuming a 4K 60 Hz camera), the device's settings screens and the web configuration show a warning;
 nothing is changed. Which one fails when the encoders are short, the stream or the recording, depends on which starts last.  
 The remote-control preview (`study/video`) uses the same settings; with `streaming_allow_audio` it has its own encoder,

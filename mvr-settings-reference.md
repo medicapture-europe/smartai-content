@@ -168,7 +168,7 @@ Video/Audio
       - Stream resolution (maximum, never above the camera's): 2160p, 1080p, 720p (default), 480p.
       - Stream frame rate (maximum, never above the camera's): 60, 30 (default), 15 fps.
       - Stream quality: Normal (default, a quarter of the recording bitrate), Super (the recording bitrate, e.g. remote presentations).
-      - An amber warning at the top of the screen when recording (dual storage, parallel recording) plus the stream may exceed the video encoders (2× 4K60).
+      - An amber warning at the top of the screen when recording (two storages with different resolutions, parallel recording) plus the stream or Remote Control may exceed the video encoders (2× 4K60).
     
     - Remote Control (FW 261212+). See, hear and control the recorder's whole screen from a web browser at https://<recorder address>:3334/screen; needs Use https On.
       

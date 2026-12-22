@@ -568,9 +568,10 @@ These appear as warnings when a setting depends on another setting and the depen
 | Picture in picture is disabled | `setting_warn_disable_pip` | A conflicting mode disabled PiP — disable that mode first. |
 | Split view is disabled | `setting_warn_pr_disables_split` | Parallel recording disables Split view. |
 | Remote Control needs HTTPS: turn on Use HTTPS | `remote_screen_needs_https` | Remote Control (FW 261212+) works only over HTTPS. Turn on Use https in Settings → Advanced → Connections → Remote Access. |
-| Not changed: with Remote Control on, this would exceed the video encoders (2× 4K60) | `remote_screen_encoder_refused` | The changed recording, streaming or Remote Control setting was refused. Lower the Remote Control or stream resolution or frame rate, or a storage's recording resolution, or turn Remote Control off. |
+| Recording with streaming or Remote Control may exceed the video encoders (2× 4K60) | `streaming_encoder_conflict` | Warning only, nothing is changed (FW 261222+; earlier text: "Recording and streaming may exceed the video encoders (2× 4K60)"). Set both storages to the same resolution, lower the stream or Remote Control resolution or frame rate, or turn off parallel recording. See Video encoder capacity in mvr-remote-ctl-stream.md. |
+| Not changed: with Remote Control on, this would exceed the video encoders (2× 4K60) | `remote_screen_encoder_refused` | Only firmware before FW 261222: the changed recording, streaming or Remote Control setting was refused. Lower the Remote Control or stream resolution or frame rate, or a storage's recording resolution, or turn Remote Control off. Newer firmware only warns. |
 
-Messages shown in the browser by Remote Control ("Remote Control is in use by …", "This account can't use Remote Control", "Video encoders are busy" and others) are explained in mvr-remote-ctl-stream.md, Remote Control troubleshooting.
+Messages shown in the browser by Remote Control ("Remote Control is in use by …", "This account can't use Remote Control", "the picture can't start (video encoders busy?)" and others) are explained in mvr-remote-ctl-stream.md, Remote Control troubleshooting.
 
 
 ---
