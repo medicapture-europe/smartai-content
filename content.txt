@@ -14,7 +14,7 @@ The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/ref
 
 The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/mvr-screen-layout-features.md contains info on MVR/MTR recorders screen layout features: Area of Interest AOI, AOI cropping, Split View, Dual View (portrait), video mode menu, On-Screen Indicator Tally Light (OTL).
 
-The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/mvr-settings-reference.md describes device settings menu tree (Video/Audio, System, Archive, Advanced) for MVR/MTR recorders, incl. Streaming and Remote Control options with defaults.
+The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/mvr-settings-reference.md describes device settings menu tree (Video/Audio, System, Archive, Advanced) for MVR/MTR recorders, incl. Streaming and Remote Control options with defaults; and the Search settings function (FW 261222+): how to find a setting by name on the recorder (magnifier icon) and in the browser Remote Configuration.
 
 The URL https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/mvr-archiving-storage.md covers MVR/MTR recorders internal/USB/network storage, auto-clean rules, NAS setup, Send to NAS, share Internal Storage over network via on-device SAMBA server (MVR409/MVR420 only, not MVR435/436/450/460 or MTR), speed testing, delete recordings, backup, reliability tips, storage nearly full warning.
 

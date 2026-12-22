@@ -2,6 +2,25 @@
 
 Settings: Video/Audio, System, Archive, Advanced.
 
+## Search settings: find a setting by name (FW 261222+, MVR435/436/450/460, MTR133/156/245)
+
+There are many settings; use **Search settings** when you don't know where one is.
+
+**On the recorder:** tap the **magnifier icon** in the header of any Settings screen, left of the Home icon. Type at least two characters.
+
+- The results are single settings, each shown with its place in the menu (e.g. Advanced › Connections).
+- Tap a result: its screen opens, scrolls to the setting and flashes it. If the setting is currently hidden because a feature is off, the switch it depends on is shown instead. Back returns to the results.
+- Settings for administrators are listed with a lock and need administrator access to open. Guests have no search, as they have no access to Settings.
+
+**In the browser (MVR Remote Configuration):** type in the **Search settings** field above the list of categories.
+
+- Only categories with a match stay in the list, each with its number of matches; the matching settings are marked in the open category.
+- Enter opens the first category found; Esc or the cross clears the search.
+
+**What is searched:** names, descriptions and selectable options of settings (e.g. "pdf" finds Auto report in the browser), but not the values you entered, such as an IP address or a server name. Two characters match only the start of a word, three or more match anywhere; upper/lower case and accents don't matter. On the recorder, "dicom" also finds the PACS and Worklist settings and "aiscope" the AI model settings. The Settings screens on the recorder are in English, so search there in English.
+
+## Settings menu structure
+
 Video/Audio
 
 - Video Input
