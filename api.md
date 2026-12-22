@@ -243,6 +243,20 @@ Get list of all resolutions supported by USB camera `index` (default 0). `fps` i
 ]
 ```
 
+#### `GET /api/cameras/aiModels`
+
+Get list of AI models available on the device: built-in ones and custom ones uploaded to Internal Storage.
+`path` is the value to put into a camera's `aiModel` setting.
+
+**Return:**
+```
+[
+    { "path": "/system/etc/aiScope/polyp.zip", "builtIn": true },
+    { "path": "/storage/.../ai/custom.zip", "builtIn": false },
+        ...
+]
+```
+
 #### `GET /api/cameras/{index}/fps`
 
 Get real camera frame rate (frames per second, measured), or 0 if camera is not connected.
@@ -436,13 +450,37 @@ POST-data: json object with new settings
 
 Replaces all settings to defined values, unset fields are removed (reset to default).
 The settings are saved and applied at once. Activation keys (`paid_features`) stay: posted keys are added if they are
-valid for this device.
+valid for this device. See *Settings Backup and Restore* in recorder-features.md.
 
 #### `PUT /api/settings`
 
 POST-data: json object with fields to set
 
 Change only fields from posted json object to given values.
+
+**Errors:** `400` for a `video_file_size_limit` out of range (also for `POST`); no field is changed then.
+
+`video_file_size_limit` is read when a file is started, so a change applies to the next recording or file segment.
+Files are somewhat larger than the limit: a file ends at the next video keyframe, and pre-recorded video is
+always written into the first file. A recording has at most 999 files per storage, then it stops; with 100 MB files at
+32 Mbps this is about 7 hours.
+
+#### `PUT /api/settings/backup/{storage-type}/{path}`
+
+Write a settings backup (`.mvrbackup`: settings, report images, custom AI models, uploaded web apps) to file `path`
+on the device's storage, e.g. `PUT /api/settings/backup/USB/MvrPro-2026-12-11_10-30.mvrbackup`.
+See *Settings Backup and Restore* in recorder-features.md.
+
+**Errors:** `400` for an unknown storage type or a path with `..`.
+
+#### `PUT /api/settings/restore/{storage-type}/{path}[?merge=true]`
+
+Restore settings from a backup file (`.mvrbackup`, `.json` or `.yaml`) at `path` on the device's storage.
+Without `merge=true` all settings are replaced (settings the backup does not have are reset); with it they are kept.
+This recorder's activation keys stay, and from another recorder's backup also its network and identity settings.
+See *Settings Backup and Restore* in recorder-features.md.
+
+**Errors:** `404` if the file does not exist; `400` for a file that is not a backup, an unknown storage type or a path with `..`.
 
 
 #### Supported settings fields
@@ -461,6 +499,7 @@ freeze_position // Int 0..5 corner; 0=off, 5=full screen
 stamp // Int 0..4
 pre_recording // Int seconds 0, 5, 10, 15, 20, 30; 0 = off (default). Since FW 261125 (see *Pre-recording* in recorder-features.md)
 video_time_limit // Int seconds 0..600
+video_file_size_limit // Int MB 50..4076; 0 = default (4 GB). Recording continues in a next file when the size is reached. Since FW 261222
 time_lapse_speed // Int time multiplier (e.g. 60 = 1min->1sec)
 video_pip // Int 0..4 corner; 0=off
 video_pip_size // Int percent size of screen
@@ -497,7 +536,7 @@ department_name // String
 location_name // String
 device_title // String
 worklist_enabled // Boolean
-worklist_server // json { ip: String, port: Int, server_title: String, device_title: String, modality: String, charset: String, match_scheduled_aet: Boolean, match_scheduled_date: String }
+worklist_server // json { ip: String, port: Int, server_title: String, device_title: String, modality: String, charset: String, scheduled_station_aet: String, scheduled_station_name: String, match_scheduled_date: String }; see below
 pacs_server // json { ip: String, port: Int, server_title: String, device_title: String, modality: String, charset: String, disable_video_upload: Boolean }
 web_config_message // String
 lan_static_ip // json { ip: String, mask: String, gateway: String, dns: String}
@@ -536,6 +575,20 @@ remote_app_local_storage // Boolean
 inactivity_timer // Int (minutes)
 password_renew_days // Int
 ```
+
+###### Fields of `worklist_server`
+
+Optional text filters of the worklist search; when empty or missing, not used as a filter:
+
+`scheduled_station_aet` = Scheduled Station AE Title (0040,0001), up to 16 ASCII characters without backslash (longer text is cut)
+
+`scheduled_station_name` = Scheduled Station Name (0040,0010)
+
+`modality` = Modality (0008,0060)
+
+Before FW 261222 there was `match_scheduled_aet` (Int, 1 = on) instead of `scheduled_station_aet`. It is still accepted:
+if it is 1 and `scheduled_station_aet` is missing, `device_title` is used as `scheduled_station_aet`.
+Device with such older settings returns `match_scheduled_aet` until its worklist settings are changed.
 
 ---
 
@@ -858,7 +911,7 @@ Example of notification stream:
 The `notify` command doesn't return, and it sends notifications in loop until client closes the http connection, or remote session is ended.
 Client should not set read-time-out in the http request, rather it should wait for reponse forever.
 
-Periodically MVR returns empty json object `{}` as a mechanism to check if client's connection is still alive. 
+Periodically, when there is nothing else to send, MVR returns empty json object `{}` as a mechanism to check if client's connection is still alive. 
 If this keep-alive empty object fails to be sent to client, MVR closes the `notify` request.
 
 ##### Types of notifications
@@ -965,7 +1018,7 @@ Signal of one camera has changed (e.g. hdmi cable attached or detached). Paramet
 }
 ```
 Image capture is started. Value is variable state of study.
-Only one image may be captured at a time.
+The next capture may start once the frame is grabbed (`canCaptureSnapshot` is true again), while earlier images are still being saved; up to 4 images wait to be saved.
 
 ```
 {
@@ -974,7 +1027,7 @@ Only one image may be captured at a time.
     }
 }
 ```
-Image capture was saved to file, and study is ready for next image capture.
+Image capture was saved to file. Sent for each image, in capture order.
 
 `{"studyThumbnail": "_9j_...2Q=="}`  
 Thumbnail was captured. Value is binary JPEG image stream encoded in [url-safe base64 format](https://en.wikipedia.org/wiki/Base64#URL_applications). 
@@ -1105,6 +1158,7 @@ To get value of one field:
 
 #### `PUT /api/study/finish`
 Finish current study.
+Images captured just before are saved first: the call returns after they are on the storages (at most 30 s).
 
 
 #### `PUT /api/study/snapshot`
@@ -1148,7 +1202,9 @@ the body is not a valid JSON object.
 
 #### `PUT /api/study/record/start`
 Start video recording.  
-Optional url query parameter: `?notes=<notes>` to put notes into recorded video.
+Optional url query parameters:
+- `notes=<notes>` to put notes into recorded video.
+- `auto=true` to record as the device's auto-recording does (setting `autoRecord`): to Internal Storage only, without parallel recording or the pre-recording buffer, at archiving frame rate.
 
 
 #### `PUT /api/study/record/stop`
@@ -1182,6 +1238,51 @@ Remove specified stream watcher. The `<id>` is identifier of watcher, which is u
 #### `PUT /api/study/camera/swap`
 Swap camera sources. Cameras are swapped only when both are initialized, 
 and there is no active recording (except of paraller recording, which allows camera swap).
+
+
+#### `GET /api/study/camera/aoi`
+Available since FW 261222. Needs an active study.  
+Area of interest (AOI) of the active camera: the part of the picture that is recorded and captured in images, the same as set with the on-screen AOI editor. The live preview and the stream still show the whole picture, with the AOI marked by a frame.
+The AOI is remembered per video input and signal resolution (`aoi_list` setting).
+
+Response:
+```
+{
+    "enabled": true,       // false: whole picture (left, top, right, bottom are then the full signal)
+    "left": 208,
+    "top": 96,
+    "right": 1920,
+    "bottom": 1080,
+    "signalWidth": 1920,   // current signal resolution, AOI coordinates are in its pixels
+    "signalHeight": 1080,
+    "minSize": 384,        // smallest allowed AOI width and height, pixels
+    "step": 16             // AOI edges lie on multiples of this
+}
+```
+
+#### `PUT /api/study/camera/aoi`
+Set the AOI of the active camera. It applies at once: to the AOI frame in the live picture, to captured images and to the next recording.
+
+POST-data:
+```
+{
+    "left": 208,
+    "top": 96,
+    "right": 1920,     // exclusive: AOI width = right - left
+    "bottom": 1080
+}
+```
+- The values are signal pixels, `0 <= left < right <= signalWidth` and `0 <= top < bottom <= signalHeight`.
+- Each edge is rounded to the nearest multiple of `step` (16); `right` and `bottom` may also be the signal's edge (e.g. 1080).
+- After rounding, width and height must be at least `minSize`. The minimum is the room the on-screen editor needs for its handles, so it depends on the signal resolution (e.g. 384 for 1080p, 768 for 2160p on a 1920x1080 screen).
+- An AOI of the whole picture removes the AOI.
+
+Response: the AOI as applied, as in `GET /api/study/camera/aoi`.
+
+Error `400`: values missing or out of range, AOI smaller than `minSize`, recording in progress (AOI can't change while recording), split screen mode (no AOI), no camera signal.
+
+#### `DELETE /api/study/camera/aoi`
+Remove the AOI of the active camera: the whole picture is used. Response as in `GET /api/study/camera/aoi`. Same errors as for `PUT`.
 
 
 #### `PUT /api/study/ui/hide`
@@ -1218,8 +1319,10 @@ field (event name). The first record is always `study_start`, the last is
 | `snapshot` | `file_name` | Snapshot image was saved. |
 | `rec_start` | `file_name` | Video recording started. |
 | `rec_pause` / `rec_resume` | `file_name` | Recording paused / resumed. |
-| `rec_stop` | `file_name` | Recording stopped. |
+| `rec_stop` | `file_name` | Recording stopped. When a recording hits the file size limit (4 GB, or `video_file_size_limit`) and continues in a new file segment (`V0001_001.mp4`, …), a `rec_stop` for the old file and a `rec_start` for the new one are written with the same `ts`. |
 | `rec_error` | `file_name` | Recording error. |
+| `prerec_start` | `buffer_sec` | Pre-recording started: the last `buffer_sec` seconds are kept in memory (no file yet). |
+| `prerec_stop` | – | Pre-recording stopped. If a recording took over the buffer, the next `rec_start` carries `pre_roll_ms`; otherwise the buffer was discarded. |
 | `error` | `message` | Other error during the study. |
 | `ext` | `ip`, plus custom fields | External event injected via `PUT /api/study/event` or the web-app bridge (`ip` is the client IP, or `localhost` for the bridge). |
 
@@ -1272,8 +1375,8 @@ The bitrate follows from them: a quarter of what a recording of that size and fr
 `streaming_quality` 1 (super, e.g. for remote presentations). The recording codec and quality settings don't apply:
 the stream is always H.264.
 All watchers share one encoder, so a change applies when streaming starts again after the last watcher left.  
-The video encoders handle two 4K60 streams in total. When recording (two storages with different resolutions, or parallel recording) plus the stream
-may need more (assuming a 4K 60 Hz camera), the device's settings screens and the web configuration show a warning;
+The video encoders handle two 4K60 streams in total. When recording (two storages with different resolutions, or
+parallel recording) plus the stream may need more (assuming a 4K 60 Hz camera), the device's settings screens and the web configuration show a warning;
 nothing is changed. Which one fails when the encoders are short, the stream or the recording, depends on which starts last.  
 The remote-control preview (`study/video`) uses the same settings; with `streaming_allow_audio` it has its own encoder,
 separate from the watchers' one.
@@ -1420,8 +1523,9 @@ Post data:
     ]
  }
 ```
-API call returns successful status code if PACS server is running and files are accepted, or failure http code
-if PACS server doesn't currently run (for example if DICOM export is disabled on device).
+API call returns successful status code if PACS server is running and files are accepted, or 400 with the reason
+(`Export is disabled`, `DICOM is not activated`, `PACS server is not configured`, ...) if the export can't run;
+the files are not scheduled then.
 
 
 #### `PUT /api/pacs/retry`
@@ -2077,6 +2181,28 @@ paths:
                 $ref: '#/components/schemas/Camera'
         '404':
           $ref: '#/components/responses/Error'
+  /cameras/aiModels:
+    get:
+      tags:
+        - Device
+      summary: Get available AI models
+      description: Built-in and custom (uploaded to Internal Storage) models; path is the value of a camera's aiModel setting.
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: A list of AI models.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    path:
+                      type: string
+                    builtIn:
+                      type: boolean
   /cameras/{index}/fps:
     get:
       tags:
@@ -2780,6 +2906,14 @@ paths:
           in: query
           schema:
             type: string
+        - name: auto
+          in: query
+          required: false
+          description: >-
+            true records as the device's auto-recording does: to Internal Storage only, without parallel recording
+            or the pre-recording buffer, at archiving frame rate.
+          schema:
+            type: boolean
       responses:
         '200':
           description: Recording started.
@@ -2825,6 +2959,68 @@ paths:
       responses:
         '200':
           description: Cameras swapped.
+  /study/camera/aoi:
+    get:
+      tags:
+        - Study
+      summary: Get area of interest of the active camera
+      description: >-
+        The part of the picture that is recorded and captured in images, as set with the on-screen AOI editor;
+        the live preview and the stream show the whole picture. Remembered per video input and signal resolution.
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: AOI state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AreaOfInterestState'
+        '400':
+          $ref: '#/components/responses/Error'
+    put:
+      tags:
+        - Study
+      summary: Set area of interest of the active camera
+      description: >-
+        Applies at once. Values are signal pixels within the signal (right and bottom exclusive).
+        Each edge is rounded to the nearest multiple of `step` (16); right and bottom may also be
+        the signal's edge. After rounding, width and height must be at least `minSize`. An AOI of
+        the whole picture removes the AOI. Refused while recording, in split screen mode and
+        without camera signal.
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AreaOfInterest'
+      responses:
+        '200':
+          description: The AOI as applied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AreaOfInterestState'
+        '400':
+          $ref: '#/components/responses/Error'
+    delete:
+      tags:
+        - Study
+      summary: Remove area of interest of the active camera
+      description: The whole picture is used. Same errors as for PUT.
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: AOI state (not enabled).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AreaOfInterestState'
+        '400':
+          $ref: '#/components/responses/Error'
   /study/ui/hide:
     put:
       tags:
@@ -3260,6 +3456,8 @@ paths:
       responses:
         '200':
           description: Files scheduled.
+        '400':
+          description: Export can't run (disabled, DICOM not activated, server not configured); nothing scheduled.
   /pacs/test:
     put:
       tags:
@@ -3435,6 +3633,68 @@ paths:
                 type: object
                 properties:
                   value: {}
+        '404':
+          $ref: '#/components/responses/Error'
+  /settings/backup/{storage}/{path}:
+    put:
+      tags:
+        - Device
+      summary: Write a settings backup to a file on the device's storage
+      description: The .mvrbackup holds settings, report images, custom AI models and uploaded web apps.
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: storage
+          in: path
+          required: true
+          description: Storage type, e.g. USB.
+          schema:
+            type: string
+        - name: path
+          in: path
+          required: true
+          description: File path on the storage, e.g. MvrPro-2026-12-11_10-30.mvrbackup.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Backup written.
+        '400':
+          $ref: '#/components/responses/Error'
+  /settings/restore/{storage}/{path}:
+    put:
+      tags:
+        - Device
+      summary: Restore settings from a backup file on the device's storage
+      description: >-
+        Restores a .mvrbackup, .json or .yaml file. Activation keys stay; from another device's
+        backup also this device's network and identity settings.
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: storage
+          in: path
+          required: true
+          description: Storage type, e.g. USB.
+          schema:
+            type: string
+        - name: path
+          in: path
+          required: true
+          description: File path on the storage.
+          schema:
+            type: string
+        - name: merge
+          in: query
+          required: false
+          description: true keeps settings the backup does not have; otherwise all settings are replaced.
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Settings restored.
+        '400':
+          $ref: '#/components/responses/Error'
         '404':
           $ref: '#/components/responses/Error'
   /settings/{field}:
@@ -3745,6 +4005,38 @@ components:
           $ref: '#/components/schemas/PatientInfo'
         activeCamera:
           type: integer
+    AreaOfInterest:
+      type: object
+      required: [left, top, right, bottom]
+      properties:
+        left:
+          type: integer
+        top:
+          type: integer
+        right:
+          type: integer
+          description: Exclusive; width = right - left.
+        bottom:
+          type: integer
+          description: Exclusive; height = bottom - top.
+    AreaOfInterestState:
+      allOf:
+        - $ref: '#/components/schemas/AreaOfInterest'
+        - type: object
+          properties:
+            enabled:
+              type: boolean
+              description: False when the whole picture is used (the rectangle is then the full signal).
+            signalWidth:
+              type: integer
+            signalHeight:
+              type: integer
+            minSize:
+              type: integer
+              description: Smallest allowed AOI width and height, pixels (depends on signal resolution).
+            step:
+              type: integer
+              description: AOI edges lie on multiples of this (16).
     Camera:
       type: object
       properties:
@@ -3889,6 +4181,7 @@ components:
           enum: [STOPPED, RUNNING, PAUSED]
         canCaptureSnapshot:
           type: boolean
+          description: The next snapshot may start (the previous frame is grabbed; up to 4 images may still be waiting to be saved).
         studyCounters:
           type: object
           properties:
