@@ -163,7 +163,7 @@ presentation\_context:
 * **Required Parameters:** Server IP, Server Port, Server Title (Called AET), and Device Title (Calling AET).  
 * **Default Character Set:** Standard is UTF-8 (ISO\_IR 192). Other options include ISO-8859-1 (ISO\_IR 100), EUC-KR (Korean), Big5 (Traditional Chinese), and Do not use (for legacy worklist servers that cannot process character sets).  
 * **Broad Worklist Query Matching Keys:**  
-  * **Match by Scheduled Device Title:** Limits worklist retrieval to jobs matching the recorder’s AE Title.  
+  * **Scheduled Station AET (0040,0001)** (optional text field, FW 261220+): Limits worklist retrieval to jobs scheduled for this station AE Title. Enter any AE Title, up to 16 ASCII characters without backslash; it can differ from the recorder’s own Device Title (Calling AET). Leave empty to not filter by station. Earlier firmware had an on/off switch, **Match by Scheduled Device Title**, that could match only the recorder’s own AE Title. Old settings stay compatible: if the switch was on, the field is filled with the Device Title (Calling AET) after the update; if it was off, the field is empty.  
   * **Modality Filter:** Restrict query to XC (External-camera), ES (Endoscopy), GM (General Microscopy), or SC (Secondary Capture).  
   * **Scheduled Date Range Filters:**  
     * *Today:* Filters procedures scheduled for today and tomorrow.  
