@@ -73,7 +73,18 @@ Images are captured at the natural input resolution and stored as JPEG or PNG. T
 
 JPEG option offers fast capture, good quality, small file size.
 
-PNG option offers lossless quality, bigger file size, longer save time.
+PNG option offers lossless quality, bigger file size, slightly longer save time (much longer before FW 261222).
+
+**Burst image capture and faster saving (FW 261222+; MVR435/436/450/460, MTR133/156/245):** you can capture the next image right away, without waiting until the previous one is saved. Images are encoded and saved in the background, in the order they were captured. **Up to 4 images** can be waiting to be saved; if you capture faster than that, the next capture is possible as soon as one of them is saved. Images still waiting are not lost when the study is finished: they are all saved. This also works during video recording, without interrupting it. Before FW 261222, the next capture had to wait until the previous image was completely saved.
+
+Time to capture and save one 4K image:
+
+| Format | Before FW 261222 | FW 261222+ |
+|---|---|---|
+| JPEG | 1.47 s | 0.27 s |
+| PNG | 4 s | 0.4 s |
+
+With **Freeze on capture** enabled, the live picture still has to be unfrozen (second tap) before the next capture.
 
 Freeze on capture option: Image freeze after taking snapshot. It doez not affect video recording. Press Capture again to unfreeze.
 
