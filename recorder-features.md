@@ -630,6 +630,24 @@ Check your actual installed firmware version by going to ►Information ►Syste
 
 Start update/upgrade process from ► System ► Upgrade Firmware tab; select firmware file and confirm update. Sending the firmware file to your MVR may take a few minutes. Once the upgrade screen on your device changes back to the login screen, the remote update procedure of the recorder has started. Wait 5 minutes, and log in again to verify that the new firmware version has been installed.
 
+#### Downgrade the firmware to an older version (from FW 261222; MVR435/436/450/460, MTR133/156/245)
+
+Starting with **FW 261222**, a device can be **downgraded** to an older firmware version. Typical uses:
+
+- **Try new firmware without risk of being stuck on it:** install the new version and go back to the version that works for you if needed.
+- **Customer-approved firmware:** new devices shipped with recent firmware can be downgraded at service locations to the version approved by a specific customer.
+
+**Before the downgrade:**
+
+- After installing FW 261222 or newer, let the device **start fully and run for a few minutes** before downgrading.
+- Settings are kept, but some newer settings may return to defaults. Saving a settings backup first is recommended (see Settings Backup and Restore).
+
+**How to downgrade:** use the same procedure as for an upgrade (see above) with the update file (`.upd`) of the older version for your model. With a USB flash drive, keep **only that one update file** in its root folder: the recorder offers the newest version it finds there. Check the version number shown in the confirmation before you continue.
+
+**After the downgrade:** check the firmware version on the INFORMATION screen, and check your settings.
+
+**Limitation:** once the device runs firmware older than FW 261222, it can **only be upgraded**. To go to another older version, first upgrade to FW 261222 or newer, let it run for a few minutes, then downgrade.
+
 ## Network Settings for MVR and MTR series devices
 
 ### Wired LAN Settings / Network Settings for MVR and MTR series devices
