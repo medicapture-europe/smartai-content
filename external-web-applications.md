@@ -878,6 +878,8 @@ plus event-specific fields:
 | `rec_resume`   | Recording resumed | `file_name` |
 | `rec_stop`     | Recording stopped | `file_name` |
 | `rec_error`    | Recorder error | `file_name` |
+| `prerec_start` | Pre-recording started (in-memory buffer), FW 261226+ | `buffer_sec` |
+| `prerec_stop`  | Pre-recording stopped, FW 261226+ | — |
 | `snapshot`     | A snapshot/photo was saved | `file_name` |
 | `signal_good`  | A camera input got signal | `input_name`, `signal_resolution` |
 | `signal_lost`  | A camera input lost signal | `input_name` |

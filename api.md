@@ -2,7 +2,8 @@
 
 MVR device allows remote operation over http protocol. Remote computer can invoke http call to MVR's IP address that is shown on Information screen. MVR can be connected to network by ethernet cable or WiFi connection.
 
-MVR listens for requests on a fixed port: **3333** for HTTP, or **3334** for HTTPS when *Use https* is on in the *Remote access* settings. Only one of the two is open at a time. The HTTPS certificate is self-signed, so the client has to accept it.
+MVR listens for requests on port 3333 (HTTP), or on port 3334 (HTTPS, self-signed certificate) when *Use https* is turned on in
+*Remote access* settings (`web_config_https`). Only one of the two is open at a time.
 
 The API is designed by principles described on [REST API Tutorial](https://www.restapitutorial.com/).
 MVR device acts as a server, and a remote computer is a client connecting to MVR.
@@ -54,8 +55,6 @@ The session has a state. Client which begin the session can control device, for 
 
 MVR can automatically return to idle state after some time of inactivity. When controlled remotely, and session is not closed by remote computer, MVR automatically closes session after 5 minutes of last http request.
 
-Also, when MVR is operated interactively (for example user enters Settings screen), and user doesn't return to Start screen, MVR returns to Start screen automatically after 2 hours of user inactivity.
-
 This way MVR automatically restores itself to usable state and is ready for remote control.
 
 
@@ -74,7 +73,8 @@ The remote client learns about it in two ways:
 
 Connection session with MVR has beginning and end. 
 
-Two API calls do not require authorization: `GET /api/device` (used for device discovery) and `PUT /api/input/key/<code>` (used as a keyboard).
+These API calls require neither authorization nor a session: `GET /api/device` (used for device discovery) with `/<field>`, `/status` and `/net`,
+and `PUT /api/input/key/<code>` (used as a keyboard). `POST /api/auth/check` needs no session.
 
 In the `begin` command, client sends user authorization (password or username and password for identifying valid user), and receives session ID from server. Subsequent commands identify client by only the session ID, and should not contain Authorization header field.
 
@@ -83,7 +83,7 @@ Client can use password (without username) as configured on MVR in *Remote acces
 Username and password is sent in standard [Authorization](https://en.wikipedia.org/wiki/Basic_access_authentication) http header field in format:
 `Authorization: Basic <base64(<user>:<password>)>`
 
-Example for `me/letmein`: `Authorization: Basic YWRtaW46NWY0ZGNjM2I1YWE3NjVkNjFkODMyN2RlYjg4MmNmOTk=`
+Example for `admin/password`: `Authorization: Basic YWRtaW46NWY0ZGNjM2I1YWE3NjVkNjFkODMyN2RlYjg4MmNmOTk=`
 
 You can leave `user` empty if needed.
 Password is sent as result of md5 transform (not as plain text). You can use [md5 tool](https://www.md5online.org/) to encrypt password to requested format, or use the encryption at runtime on client computer.
@@ -110,7 +110,7 @@ Some commands return directly binary data (not JSON), for example compressed PNG
 
 Following are described all requests/commands that this API offers.
 
-Note: most commands require the session ID (`X-session` header or `session` query parameter) from `begin`, as explained in *Authorization* paragraph. The `Authorization` header is used only by `begin` and the `stream` commands; other commands ignore it.
+Note: most commands require the session ID (`X-session` header or `session` query parameter) from `begin`, as explained in *Authorization* paragraph. The `Authorization` header is used only by `begin`, `auth/check` and the `stream` commands; other commands ignore it.
 
 ## Request methods
 
@@ -155,7 +155,8 @@ Optional post data sending information about remote client:
 {
     "study": { ... }, // optional if study is active, in format of study/status
     "patient": { ... }, // optional info which was specified in study/start
-	"activeCamera": 0 // optional index of active camera
+    "activeCamera": 0, // optional index of active camera
+    "streamWatchers": [ { "name": "<admin>", "ip": "192.168.1.40" }, ... ] // optional current stream watchers
 }
 ```
 
@@ -203,7 +204,7 @@ If `user` and `pass` are not supplied in post data, the command falls back to th
 }
 ```
 
-If credentials are invalid, the device returns `401`. If credentials are valid but the optional requested role does not match the user's role, the device returns `403`.
+If credentials are invalid, the device returns `401`. If credentials are valid but the optional requested role does not match the user's role, the device returns `403`. An unknown `role`, or only one of `user` and `pass`, returns `400`.
 
 With plain `user`/`pass` post data, the check follows the same order as on-screen user login: local non-LDAP users first; if no local user matches and LDAP is enabled, the device checks LDAP; if the device is offline, cached LDAP users are checked.
 
@@ -317,6 +318,7 @@ It returns basic information about device as configured in Settings on *Device* 
     "hasInternalStorage": true,
     "firmwareVersion": "SYS=200123",
     "serialNumber": "abc01234",
+    "hostname": "MVR-abc01234",
     "modelName": "MVR436",
     "withDisplay": true,
     "isMvr435": true,
@@ -327,7 +329,9 @@ It returns basic information about device as configured in Settings on *Device* 
 - `institutionName`, `departmentName`, `locationName`, `deviceTitle`: as set on *Device* settings screen; present only when set.
 - `hasInternalDisplay`, `hasInternalStorage`: present only when `true`. Note: `hasInternalDisplay` is always `true` on this device generation (kept for older clients); use `withDisplay` to know whether the device has a display.
 - `withDisplay`: `true` if the device has a built-in display; omitted (= `false`) for models without display.
+- `hostname`: network name of the device, as `GET /api/system/hostname` returns. Since FW 261226.
 - `modelName`: device model in upper case, e.g. `MVR436` (`MVR` if the model is not known).
+- `displayModel`: model name to show to the user, `MTR133` or `MTR156` (their `modelName` is `MVR436`); present only when it differs from `modelName`. Since FW 261226.
 - `isMvr435`: always `true`; identifies the second-generation MVR API (the name has historical reasons). Clients can use it to tell this device from older MVR models.
 - `appVersion`: application version number.
 
@@ -392,9 +396,9 @@ Some useful codes:
 | A - Z             | 29 - 54 |
 | 0 - 9             | 7 - 16  |
 | Back              | 4       |
-| Del               | 67      |
+| Backspace         | 67      |
 | Enter             | 66      |
-| Delete            | 67      |
+| Delete (forward)  | 112     |
 | Escape            | 111     |
 | Up                | 19      |
 | Down              | 20      |
@@ -490,26 +494,38 @@ Following is list of configurable setting fields and their types.
 audio_recording // Boolean
 image_format // String jpg | png
 video_codec // String h264 | hevc
-patient_data // String null | human
+patient_data // String: unset = study info off, HUMAN, VETERINARY, CUSTOM, TRIALS (case-insensitive)
 study_auto_start // Boolean
+omit_study_id_in_folder_name // Boolean. Since FW 261226
 hdmi1_name, hdmi2_name // String camera name
+hdmi_1_bt2020, hdmi_2_bt2020 // Boolean
+video_input_type_1, video_input_type_2 // String IN1_DP | IN2_HDMI | IN3_HDMI | IN4_SDI | USB_CAMERA | ...; on models with configurable video inputs
+usb_camera_resolutions // jsonarray [ json { cameraId: String, resolution: { width: Int, height: Int }, aiModel: String, ai_elements: Int }, ... ]; settings per camera
+aoi_list // jsonarray; area of interest per camera and signal resolution, see study/camera/aoi
 quality_super // Boolean
 freeze_on_capture // Int seconds 1..10
+freeze_screen_on_capture // Boolean; "Freeze on capture", limits freeze_on_capture to 7 s
 freeze_position // Int 0..5 corner; 0=off, 5=full screen
 stamp // Int 0..4
+stamp_type // String All | Id | Personal | None (default)
+logo_position // Int 0..5 corner; 0=off
+logo_size // Int percent, 5 (default) .. 40 in steps of 5
 pre_recording // Int seconds 0, 5, 10, 15, 20, 30; 0 = off (default). Since FW 261125 (see *Pre-recording* in recorder-features.md)
 video_time_limit // Int seconds 0..600
 video_file_size_limit // Int MB 50..4076; 0 = default (4 GB). Recording continues in a next file when the size is reached. Since FW 261226
 time_lapse_speed // Int time multiplier (e.g. 60 = 1min->1sec)
 video_pip // Int 0..4 corner; 0=off
 video_pip_size // Int percent size of screen
+split_screen // Boolean; split view of both cameras
 pause_function // Boolean
+holdButtonToRecord // Boolean
+autoRecord // Boolean
 parallel_recording // Boolean
 usb_storage // 0, 720, 1080, *2160
 internal_storage // 0, 720, 1080, 2160
 network_storage // 0, 720, 1080, 2160
 display_brightness // Int in %, 0 is special value meaning 100%
-display_rotation // Boolean
+display_rotation // Int 0..3; multiple of 90 degrees
 mouse_speed // -7 .. 7
 network_label // String
 network_host // String
@@ -517,24 +533,36 @@ network_path // String
 network_user // String
 network_pass // String
 network_domain // String
+network_personal_mode // Boolean; use name and password of the logged-in user (with user_accounts_enabled)
 network_video_limit // Int; 0 = only images
-syslog_host // String; audit trail export to syslog/SIEM
+syslog_host // String; audit trail export to syslog/SIEM. Since FW 261226, as the other syslog_ settings
 syslog_port // Int; default 514
 syslog_protocol // String: UDP, TCP, TLS
 syslog_ca_cert // String; Base64 DER certificate trusted for TLS (instead of system CAs)
 web_config // Boolean
-web_config_pass // String
+web_config_pass // String md5
+web_config_https // Boolean; HTTPS on port 3334 instead of HTTP on port 3333
 api_user_pass // String md5; password of the non-blocking API role (see Rules of remote controlling)
-streaming_enabled // Boolean; allow live streaming (stream/video, stream/audio)
+streaming_enabled // Boolean; allow live streaming (stream/video, stream/audio); turning it off ends running streams, their watchers must authorize again
 streaming_auto_allow // Boolean; allow new stream watchers without confirmation on the device
 streaming_allow_audio // Boolean; allow stream/audio
-streaming_resolution // Int: 2160, 1080, 720 (default), 480; maximum stream height, never above the camera's
-streaming_fps // Int: 60, 30 (default), 15; maximum stream frame rate, never above the camera's
-streaming_quality // Int: 0 normal (default; a quarter of the recording bitrate), 1 super (the recording bitrate)
+streaming_resolution // Int: 2160, 1080, 720 (default), 480; maximum stream height, never above the camera's; since FW 261226
+streaming_fps // Int: 60, 30 (default), 15; maximum stream frame rate, never above the camera's; since FW 261226
+streaming_quality // Int: 0 normal (default; a quarter of the recording bitrate), 1 super (the recording bitrate); since FW 261226
+streaming_allow_record // Boolean (default false); the Video stream web page shows its Snapshot and Record buttons. Since FW 261226
+remote_screen_enabled // Boolean; Remote Control in a web browser (needs web_config_https), see mvr-remote-ctl-stream.md. Since FW 261226, as the other remote_screen_ settings
+remote_screen_ask // Boolean (default true); each session must be allowed on the device
+remote_screen_audio // Boolean (default true)
+remote_screen_allow_record // Boolean (default false); its web page shows Snapshot and Record buttons
+remote_screen_resolution // Int: 1080, 720 (default), 480
+remote_screen_fps // Int: 60, 30, 15, 5
+remote_screen_quality // Int: 0 normal (default), 1 super
 institution_name // String
 department_name // String
 location_name // String
 device_title // String
+hostname // String; same rules as for PUT /api/system/hostname; unset = MVR-<serialNumber>
+date_format // String yyyy-MM-dd (default) | dd/MM/yyyy | MM/dd/yyyy
 worklist_enabled // Boolean
 worklist_server // json { ip: String, port: Int, server_title: String, device_title: String, modality: String, charset: String, scheduled_station_aet: String, scheduled_station_name: String, match_scheduled_date: String }; see below
 pacs_server // json { ip: String, port: Int, server_title: String, device_title: String, modality: String, charset: String, disable_video_upload: Boolean }
@@ -545,6 +573,8 @@ pacs_auto_send // Integer: 0 = off, 1 = end of study (legacy on), 2 = end of rec
 pacs_delete_after_send // Boolean
 internal_storage_watch_free_space // Boolean
 internal_storage_auto_delete_old // Boolean
+allowDeleteNonemptyStudy // Boolean
+export_type // String PACS | NAS
 disable_usb // Boolean
 bluetooth_serial_mac // String
 auto_report // Int; 0=disabled, 1=print, 2=pdf, 3=instant_print (each report page printed as soon as it is full, the rest at the end of study)
@@ -574,6 +604,8 @@ rs232_stop_bits // Int
 remote_app_local_storage // Boolean
 inactivity_timer // Int (minutes)
 password_renew_days // Int
+ldap_settings // json { enabled: Boolean, server: String, port: Int, useSsl: Boolean, authPath: String, namingContext: String, adminGroups: String, userGroups: String, guestGroups: String, cachingTimeHours: Int }
+show_tally_light // Boolean
 ```
 
 ###### Fields of `worklist_server`
@@ -657,7 +689,7 @@ To get value of one field:
 Eject storage; `type` must be `USB` (other types return 400). After calling this, USB storage will be removed from list of storages, 
 and user can safely unplug the USB storage.
 
-To return USB storage back, user must physically unplug it from MVR and plug it back again.
+To return USB storage back, call `storage/mount`, or physically unplug it from MVR and plug it back again.
 
 **Return:**
 ```
@@ -821,6 +853,10 @@ Get information about a file or folder.
 
 Reboot device.
 
+#### `PUT /api/system/shutdown`
+
+Power off device. It can't be turned on again over the API.
+
 #### `PUT /api/system/reboot_recovery`
 
 Reboot device to recovery mode.
@@ -831,16 +867,18 @@ Format storage. `type` may be USB or INTERNAL.
 
 #### `PUT /api/system/reset_settings`
 
-Reset settings to defaults.
+Reset settings to defaults. Activation keys stay. Logs, PACS upload status of files and uploaded web apps are deleted as well.
 
 #### `PUT /api/system/factory_reset`
 
-Reset entire device to factory settings.
+Reset entire device to factory settings. With Embedded Storage in use (`isEmbedded` of INTERNAL storage is `true`), recordings on Internal Storage are erased as well.
 
 #### `POST /api/system/firmware`
 
 Upload firmware update file (*.upd) onto device, and reboot to update.  
 Content of file is being sent as binary stream.
+
+**Errors:** `400` if the device has no physical Internal Storage (only Embedded Storage), or if USB storage is plugged in.
 
 #### `GET /api/system/hostname`
 
@@ -849,13 +887,14 @@ Get device host name.
 **Return:**
 ```
 {
-    "value": "iMave-012345678"
+    "value": "MVR-abc01234"
 }
 ```
 
 #### `PUT /api/system/hostname/<host-name>`
 
-Set device host name.
+Set device host name: letters, digits and single hyphens inside, at most 63 characters; other names return 400.
+An empty name restores the default, `MVR-<serialNumber>`. These rules and this default apply since FW 261226.
 
 ---
 
@@ -930,12 +969,12 @@ Notification that single storage was added.
 The value is one storage json object as described in `storages` command.
  
 `{ "storageRemove": {...} }`  
-Notification that single storage was removed. Value is same as for `storage_add` notification.
+Notification that single storage was removed. Value is same as for `storageAdd` notification.
 
 `{ "cameras": [ {...}, ... ] }`  
 List of cameras available when notify command starts. This object is sent just once at beginnig. 
 Value is json array same as returned for `cameras` command.   
-Further, changes of a camera is reported in `camera_change`.
+Further, changes of a camera is reported in `cameraChange`.
 
 `{ "cameraChange": {...} }`  
 Notification that signal of single cameras has changed (e.g. hdmi plugged/unplugged, or resolution changed).
@@ -948,7 +987,7 @@ but the notification is also sent when after changes on other network adapter (L
 ```
 {
   "keyEvent":{
-    "action":1, // action, 1=down, 0=up
+    "action":1, // action, 0=down, 1=up
     "keyCode":35, // key code
     "repeat":2, // optional repeat count
     "meta":65 // optional meta flags (ctrl/alt/shift)
@@ -969,6 +1008,18 @@ All keys of notifications related to active study start with "study".
 
 `{ "studyEvent": "rendererInitialized" }`  
 Camera renderer is initialized, and study is ready for capturing and creating preview.
+
+`{ "studyEvent": "videoSourcesSwapped" }`  
+Camera sources were swapped.
+
+`{ "studyCameraSignalWatchStart": { "signalLost": true } }`  
+MVR waits for the camera signal; `signalLost` is true if a present signal was lost (an active recording is paused meanwhile).
+
+`{ "studyEvent": "cameraSignalWatchDone" }`  
+Waiting for the camera signal has ended.
+
+`{ "studyUsbFlushActive": true }`  
+Data are being flushed to USB storage; do not unplug it until the value is false.
 
 `{ "studyChanged": <study status> }`  
 Study has changed. Value contains complete study state in same format as for `study/status` command.
@@ -1033,16 +1084,8 @@ Image capture was saved to file. Sent for each image, in capture order.
 Thumbnail was captured. Value is binary JPEG image stream encoded in [url-safe base64 format](https://en.wikipedia.org/wiki/Base64#URL_applications). 
 Thumbnail can be explicitly asked by `study/thumbnail`, or it's sent also after image was captured.
 
-`{"pacsFileStatus": {"file": {"storage":"INTERNAL", "filePath":"CASE0001\/I0001.mp4"}, "value": 0}}`  
-PACS status of a file has changed. Status number is same number as field `pacsStatus` in command `GET /api/folders`
-
-`{
-    "pacsStatus": {
-        "uploading": true, // true if PACS is currently uploading a file
-        "lastError": "..." // optional last error encountered during uploading
-    }
-}`  
-Current state of PACS uploader.
+`pacsFileStatus`, `pacsStatus`, `pacsProgress`  
+State of PACS uploads, see *PACS notifications* below. These are sent also without an active study.
 
 ```
 {   "studyStreamWatchersChanged": [
@@ -1052,6 +1095,16 @@ Current state of PACS uploader.
 }
 ```
 List of stream watchers was changed.
+
+```
+{   "studyAuthorizeStreamWatcher": {
+        "watcher": {"name":"<admin>","ip":"192.168.1.40"},
+        "timeout": 60000 // milliseconds left for the answer
+    }
+}
+```
+Someone asks to watch the stream (`stream/authorize`) of a study that was started by this session and is not shown on the device's screen.
+Answer with `PUT /api/study/watcher`.
 
 ------------------------
 
@@ -1066,8 +1119,12 @@ Body (http-post data) is a json object with these optional parameters:
 ```
 {
     "path": "CASE0002", // if specified, study will be appended into specified folder on all enabled storages; a ".." segment is rejected with 400
-    "patient": { // patient information
+    "patient": { // patient information, all fields are optional
+        "Type": "HUMAN", // String HUMAN (default) | VETERINARY | CUSTOM
         "AccessionNumber": "03683", // String dicom (8,50)
+        "InstitutionName": "", // String dicom (8,80)
+        "InstitutionAddress": "", // String dicom (8,81)
+        "InstitutionDepartmentName": "", // String dicom (8,1040)
         "WlStudyDate": "20190712", // String dicom (8,20)
         "WlStudyTime": "143339", // String dicom (8,30)
         "ReferringPhysician": "A^B^C", // String dicom (8,90)
@@ -1075,11 +1132,14 @@ Body (http-post data) is a json object with these optional parameters:
         "RequestingPhysician": "A^B^C", // String dicom (32,1032)
         "ReferencedSopClassUid": "1.2.3.4", // String dicom (8,1110)/(8,1150)
         "ReferencedSopInstanceUid": "1.2.3.4", // String dicom (8,1110)/(8,1155)
+        "ResponsiblePerson": "", // String dicom (10,2297)
+        "ResponsiblePersonRole": "", // String dicom (10,2298)
+        "IssuerOfPatientId": "", // String dicom (10,21)
         "OtherPatientIds": "1.2.3.4", // String dicom (10,1000)
         "PatientLastName": "Melanie", // String
         "PatientMiddleName": "Daysy", // String
         "PatientFirstName": "Christen", // String
-        "PatientID": "TPI381063", // String dicom (10,20)
+        "StudyID": "TPI381063", // String; Patient ID, dicom (10,20)
         "PatientAddress": "", // String dicom (10,1040)
         "MilitaryRank": "", // String dicom (10,1080)
         "LastMenstrualDate": "", // String dicom (10,21d0)
@@ -1091,14 +1151,15 @@ Body (http-post data) is a json object with these optional parameters:
         "PatientBirthMonth": 12, // Int
         "PatientBirthDay": 31, // Int
         "PatientGender": "F", // String dicom (10,40)
-        "PatientNotes": "", // String dicom (8,1030)
-        "StudyDate": 1565021826, // Long
+        "Notes": "", // String dicom (8,1030)
+        "StudyDate": 1565021467566, // Long, Unix time in milliseconds
         "StudyInstanceUID": "1.2.826.0.1.3680043.9.7572.5236", // String dicom (20,D)
-        "RequestedProcedureID": "RP4250", // String dicom (40,1001)
         "RequestedProcedureDescription": "", // String dicom (30,1060)
+        "RequestedProcedureCodeValue": "", // String dicom (32,1064)/(8,100)
+        "RequestedProcedureCodingScheme": "", // String dicom (32,1064)/(8,102)
+        "RequestedProcedureCodeMeaning": "", // String dicom (32,1064)/(8,104)
         "AdmissionID": "", // String dicom (38,10)
         "SpecialNeeds": "", // String dicom (38,50)
-        "StudyDate": 1565021467566
         "ScheduledModality": "", // String dicom (40,100)/(8,60)
         "ScheduledStationAET": "", // String dicom (40,100)/(40,1)
         "ScheduledProcedureStartDate": "", // String dicom (40,100)/(40,2)
@@ -1112,21 +1173,25 @@ Body (http-post data) is a json object with these optional parameters:
         "Dicom_40_275__8_103": "", // String dicom (40,100)/(40,8)/(8,103)
         "Dicom_40_275__8_104": "", // String dicom (40,100)/(40,8)/(8,104)
         "ScheduledProcedureStepID": "", // String dicom (40,100)/(40,9)
+        "ScheduledStationName": "", // String dicom (40,100)/(40,10)
         "ScheduledLocation": "", // String dicom (40,100)/(40,11)
         "ScheduledProcedureStepStatus": "", // String dicom (40,100)/(40,20)
         "ScheduledProcedureComments": "", // String dicom (40,400)
-        "RequestedProcedureID": "", // String dicom (40,1001)
+        "RequestedProcedureID": "RP4250", // String dicom (40,1001)
         "RequestedProcedurePriority": "", // String dicom (40,1003)
         "RequestedProcedureComments": "", // String dicom (40,1400)
-        "AnatomicRegion": "{}", // json { display: String, code: String } dicom (8,2218)
-        "BodyPartExamined": "", // String dicom (18,15)
-        "AnatomicModifier1": "{}", // json { display: String, code: String } dicom (8,2220)
-        "AnatomicModifier2": "{}", // json { display: String, code: String } dicom (8,2220)
-        "Laterality": "", // String dicom (20, 60)
+        "PlacerOrderNumber": "", // String dicom (40,2016)
+        "AnatomicRegion": { "display": "", "code": "" }, // json dicom (8,2218)
+        "AnatomicModifier1": { "display": "", "code": "" }, // json dicom (8,2220)
+        "AnatomicModifier2": { "display": "", "code": "" }, // json dicom (8,2220)
     }
 }
 ```
 
+
+Always use the names `StudyID` (patient ID) and `Notes`. Firmware from 01/2026 on, e.g. FW 261125, ignores their former names `PatientID` and `PatientNotes`.
+
+With the API password, the study opens on the device's screen; `400` is returned if a study is already open there.
 
 Following commands work only if study is started; otherwise they return 400 `Study not started`.
 Exception: `study/finish` without a started study does nothing and returns 200 `{}`.
@@ -1208,7 +1273,8 @@ Optional url query parameters:
 
 
 #### `PUT /api/study/record/stop`
-Stop video recording.
+Stop video recording.  
+Optional url query parameter: `?reason=<text>`.
 
 
 #### `PUT /api/study/record/pause`
@@ -1236,6 +1302,18 @@ Audio stream is in AAC/ADTS format.
 #### `DELETE /api/study/watcher/<id>`
 Remove specified stream watcher. The `<id>` is identifier of watcher, which is url-encoded json object in same format as in notification of type `studyStreamWatchersChanged`.
 
+#### `PUT /api/study/watcher`
+Answer the notification `studyAuthorizeStreamWatcher`.
+
+POST-data:
+```
+{
+    "watcher": {"name":"<admin>","ip":"192.168.1.40"}, // as received in the notification
+    "result": "ACCEPTED" // or REJECTED
+}
+```
+Returns `400` if the watcher doesn't wait for an answer (e.g. after its time-out).
+
 #### `PUT /api/study/camera/swap`
 Swap camera sources. Cameras are swapped only when both are initialized, 
 and there is no active recording (except of paraller recording, which allows camera swap).
@@ -1243,8 +1321,9 @@ and there is no active recording (except of paraller recording, which allows cam
 
 #### `GET /api/study/camera/aoi`
 Available since FW 261226. Needs an active study.  
-Area of interest (AOI) of the active camera: the part of the picture that is recorded and captured in images, the same as set with the on-screen AOI editor. The live preview on the device shows the whole picture, with the AOI marked by a frame.  
-Since FW 261226 the stream (`stream/video` and the remote preview `study/video`) shows only the AOI; changing the AOI ends running streams with status `INPUT_CHANGED` (start the stream again). Before, the stream showed the whole picture.  
+Area of interest (AOI) of the active camera: the part of the picture that is recorded, streamed and captured, the same as set with the on-screen AOI editor.
+Recordings, the video stream and captured images are cropped to the AOI. The preview on the device shows the whole picture, with a white frame around the AOI.  
+Before FW 261226 the stream (`stream/video` and the remote preview `study/video`) showed the whole picture.  
 The AOI is remembered per video input and signal resolution (`aoi_list` setting).
 
 Response:
@@ -1263,7 +1342,8 @@ Response:
 ```
 
 #### `PUT /api/study/camera/aoi`
-Set the AOI of the active camera. It applies at once: to the AOI frame in the live picture, to captured images, to the next recording and to the stream (running streams end with status `INPUT_CHANGED`: start the stream again).
+Set the AOI of the active camera. It applies at once: next recordings and captured images are cropped to it, the frame in the preview is updated.
+Active video streams end with status `INPUT_CHANGED` (the size of their picture changes): start the stream again.
 
 POST-data:
 ```
@@ -1364,6 +1444,20 @@ Optional parameters:
 - pin = previously known pin, when set, and it's correct, it may skip UI dialog and directly return successful reply
 - timeout = time how long to wait for reply (default is 1 minute)
 
+The reply also tells `audio_enabled` (setting `streaming_allow_audio`) and, since FW 261226, `record_enabled` (setting `streaming_allow_record`:
+whether a viewer should offer saving the stream; the recorder can't enforce it).
+
+**Return:**
+```
+{
+    "result": "ACCEPTED", // ACCEPTED, REJECTED, FULL, TIMEOUT or ERROR
+    "audio_enabled": false,
+    "record_enabled": false,
+    "pin": "<pin>" // only if ACCEPTED
+}
+```
+**Errors:** `400` if streaming is not enabled (`streaming_enabled`) or no study is started.
+
 #### `GET /api/stream/video?pin=<pin>`
 Get video stream preview. See `study/video` for details.  
 Up to 4 watchers can stream at the same time. A watcher is identified by the user name from the `Authorization` header and the client IP address,
@@ -1400,7 +1494,7 @@ Possible values:
 - NO = no streaming is active
 - ACTIVE = this client is receiving video stream
 - NO_STUDY = study is not started
-- INPUT_CHANGED = input changed (camera disconnected or swapped; since FW 261226 also when the AOI is changed: start the stream again)
+- INPUT_CHANGED = input changed (camera disconnected or swapped, or, since FW 261226, its area of interest changed); start the stream again
 - ERROR = input error occured
 - REMOVED = this client was removed by device operator
 
@@ -1604,6 +1698,7 @@ Example reply:
     "p": 1 // '' PDFs
 }
 ```
+Zero counts are not present.
 
 #### PACS notifications
 
@@ -1629,12 +1724,19 @@ Optional field `deleteStatus` can have value:
 ```
 {  
     "pacsStatus": {  
-        "uploading": true // current upload status of PACS service. true is some file is currently being uploaded. 
+        "uploading": true, // current upload status of PACS service. true if some file is currently being uploaded.
+        "lastError": "..." // optional last error encountered during uploading
     }  
 }
 ```
 
 Notifies about change in PACS service.
+
+#### `pacsProgress`
+
+`{"pacsProgress": {"pos": 1048576, "size": 25165824, "stats": {"v": 1, "i": 2} }}`
+
+Progress of the current upload: `pos` of `size` bytes. `stats` = files scheduled to be sent, as in `GET /api/pacs/scheduled`.
 
 -------------------------------------------------------
 
@@ -1657,7 +1759,7 @@ Response:
 Returned patient object has same format as specified in `study/start` API command.
 
 When you use optional command form `worklist/notify`, then returned data are send as chunked data as specified in `api/notify` command,
-and individual patient objects are sent in separate chunks as "patient" objects.  
+and individual patient objects are sent in separate chunks as `{"patient": {...}}` objects. `{"status": 1}` is sent when the server was connected, and `{"error": "<text>"}` if the download failed.  
 This may be useful when worklist download takes longer time, and calling app wants to display patients as soon
 as they are downloaded from server (not waiting for entire list to come).
 
@@ -1920,7 +2022,7 @@ Standard API uses http protocol over TCP/IP line. RS232 uses serial connection o
 - Every reply to command is on single line, terminated by '\n' character (except of when sending back binary data as explained below)
 - Encoding of strings is utf-8
 - Most GET api commands don't need active session (begin/end): storages, cameras, folders, files, file_info, file_thumbnail,
-    study/status, time, pacs, study/notify
+    study/status, time, pacs, notify, audio
 
 
 ### Format of request
@@ -2026,13 +2128,12 @@ info:
   description: API for remotely controlling the MVR device.
 servers:
   - url: http://{mvr_ip}:3333/api
-    description: HTTP (Use https off)
     variables:
       mvr_ip:
         default: 192.168.1.50
         description: IP address of the MVR device
   - url: https://{mvr_ip}:3334/api
-    description: HTTPS (Use https on), self-signed certificate
+    description: When Use https (setting web_config_https) is on, instead of port 3333. Self-signed certificate.
     variables:
       mvr_ip:
         default: 192.168.1.50
@@ -2691,7 +2792,7 @@ paths:
             type: string
         - name: recursive
           in: query
-          description: Present (no value) to delete a non-empty folder; without it such a delete fails with 500 'Delete failed'.
+          description: Present (no value) to delete a non-empty folder; without it such a delete fails with 400.
           allowEmptyValue: true
           schema:
             type: string
@@ -2869,6 +2970,8 @@ paths:
           content:
             image/png: {}
             image/jpeg: {}
+        '400':
+          $ref: '#/components/responses/Error'
   /study/event:
     put:
       tags:
@@ -2935,9 +3038,16 @@ paths:
       summary: Stop video recording
       security:
         - sessionAuth: []
+      parameters:
+        - name: reason
+          in: query
+          schema:
+            type: string
       responses:
         '200':
           description: Recording stopped.
+        '400':
+          $ref: '#/components/responses/Error'
   /study/record/pause:
     put:
       tags:
@@ -2948,6 +3058,8 @@ paths:
       responses:
         '200':
           description: Recording paused.
+        '400':
+          $ref: '#/components/responses/Error'
   /study/record/resume:
     put:
       tags:
@@ -2958,6 +3070,8 @@ paths:
       responses:
         '200':
           description: Recording resumed.
+        '400':
+          $ref: '#/components/responses/Error'
   /study/camera/swap:
     put:
       tags:
@@ -2968,15 +3082,18 @@ paths:
       responses:
         '200':
           description: Cameras swapped.
+        '400':
+          $ref: '#/components/responses/Error'
   /study/camera/aoi:
     get:
       tags:
         - Study
       summary: Get area of interest of the active camera
       description: >-
-        The part of the picture that is recorded and captured in images, as set with the on-screen AOI editor;
-        the live preview on the device shows the whole picture, stream/video and study/video only the AOI. Changing the AOI ends running streams
-        with status INPUT_CHANGED. Remembered per video input and signal resolution.
+        The part of the picture that is recorded, streamed and captured, as set with the on-screen
+        AOI editor. Recordings, the video stream and captured images are cropped to it; the preview
+        on the device shows the whole picture with a white frame around the AOI. Remembered per
+        video input and signal resolution. Since FW 261226.
       security:
         - sessionAuth: []
       responses:
@@ -2997,7 +3114,8 @@ paths:
         Each edge is rounded to the nearest multiple of `step` (16); right and bottom may also be
         the signal's edge. After rounding, width and height must be at least `minSize`. An AOI of
         the whole picture removes the AOI. Refused while recording, in split screen mode and
-        without camera signal.
+        without camera signal. Active video streams end with status INPUT_CHANGED, as the size of
+        their picture changes: start the stream again.
       security:
         - sessionAuth: []
       requestBody:
@@ -3173,6 +3291,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StreamAuthorizationResponse'
+        '400':
+          description: Streaming is not enabled, or no study is started.
+        '401':
+          $ref: '#/components/responses/Error'
   /stream/video:
     get:
       tags:
@@ -3244,6 +3366,16 @@ paths:
       responses:
         '200':
           description: Reboot initiated.
+  /system/shutdown:
+    put:
+      tags:
+        - System
+      summary: Power off the device
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Shutdown initiated.
   /system/reboot_recovery:
     put:
       tags:
@@ -3271,11 +3403,14 @@ paths:
       responses:
         '200':
           description: Formatting started.
+        '400':
+          $ref: '#/components/responses/Error'
   /system/reset_settings:
     put:
       tags:
         - System
       summary: Reset settings to defaults
+      description: Activation keys stay. Logs, PACS upload status of files and uploaded web apps are deleted as well.
       security:
         - sessionAuth: []
       responses:
@@ -3286,6 +3421,7 @@ paths:
       tags:
         - System
       summary: Reset device to factory settings
+      description: With Embedded Storage in use, recordings on Internal Storage are erased as well.
       security:
         - sessionAuth: []
       responses:
@@ -3304,6 +3440,8 @@ paths:
       responses:
         '200':
           description: Firmware update initiated.
+        '400':
+          description: No physical Internal Storage (only Embedded Storage), or USB storage is plugged in.
   /system/hostname:
     get:
       tags:
@@ -3401,6 +3539,26 @@ paths:
       summary: Get patients from worklist server
       security:
         - sessionAuth: []
+      parameters:
+        - name: limit
+          in: query
+          description: Maximal number of patients to return.
+          schema:
+            type: integer
+        - name: server
+          in: query
+          description: URL-encoded JSON in the format of setting worklist_server; default is that setting.
+          schema:
+            type: string
+        - name: filters
+          in: query
+          description: 'Filters by DICOM tag, each as <hexadecimal tag>=<value>, e.g. 00080050=03683 for Accession Number.'
+          style: form
+          explode: true
+          schema:
+            type: object
+            additionalProperties:
+              type: string
       responses:
         '200':
           description: List of patients.
@@ -3413,6 +3571,8 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/PatientInfo'
+        '400':
+          $ref: '#/components/responses/Error'
         '500':
           $ref: '#/components/responses/Error'
   /worklist/notify:
@@ -3422,13 +3582,40 @@ paths:
       summary: Get patients from worklist server as a stream
       security:
         - sessionAuth: []
+      parameters:
+        - name: limit
+          in: query
+          description: Maximal number of patients to return.
+          schema:
+            type: integer
+        - name: server
+          in: query
+          description: URL-encoded JSON in the format of setting worklist_server; default is that setting.
+          schema:
+            type: string
+        - name: filters
+          in: query
+          description: 'Filters by DICOM tag, each as <hexadecimal tag>=<value>, e.g. 00080050=03683 for Accession Number.'
+          style: form
+          explode: true
+          schema:
+            type: object
+            additionalProperties:
+              type: string
       responses:
         '200':
-          description: Stream of patient objects.
+          description: 'Stream of JSON objects: {"status": 1} when connected, {"patient": {...}} for each patient, {"error": "<text>"} on failure.'
           content:
             application/x-ndjson:
               schema:
-                $ref: '#/components/schemas/PatientInfo'
+                type: object
+                properties:
+                  status:
+                    type: integer
+                  patient:
+                    $ref: '#/components/schemas/PatientInfo'
+                  error:
+                    type: string
   /worklist/test:
     put:
       tags:
@@ -3483,6 +3670,8 @@ paths:
       responses:
         '200':
           description: Test result.
+        '400':
+          $ref: '#/components/responses/Error'
   /pacs/retry:
     put:
       tags:
@@ -3566,7 +3755,7 @@ paths:
         - sessionAuth: []
       responses:
         '200':
-          description: Statistics.
+          description: 'Numbers of files: v = videos, i = images, p = PDFs. Zero counts are not present.'
           content:
             application/json:
               schema:
@@ -3612,10 +3801,12 @@ paths:
                     enum: [ADMIN, USER, GUEST]
                   authorized:
                     type: boolean
+        '400':
+          $ref: '#/components/responses/Error'
         '401':
           $ref: '#/components/responses/Error'
-        '404':
-          $ref: '#/components/responses/Error'
+        '403':
+          description: Credentials are valid, but the user has another role than requested.
   /cameras/{index}/{field}:
     get:
       tags:
@@ -3831,6 +4022,31 @@ paths:
             audio/aac: {}
         '400':
           $ref: '#/components/responses/Error'
+  /study/watcher:
+    put:
+      tags:
+        - Stream
+      summary: Answer the studyAuthorizeStreamWatcher notification
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [watcher, result]
+              properties:
+                watcher:
+                  $ref: '#/components/schemas/StreamWatcher'
+                result:
+                  type: string
+                  enum: [ACCEPTED, REJECTED, FULL, TIMEOUT, ERROR]
+      responses:
+        '200':
+          description: Answer accepted.
+        '400':
+          $ref: '#/components/responses/Error'
   /study/watcher/{id}:
     delete:
       tags:
@@ -3855,7 +4071,9 @@ paths:
       tags:
         - System
       summary: Set device hostname
-      description: An empty name resets to the default host name.
+      description: >-
+        Letters, digits and single hyphens inside, at most 63 characters; other names return 400.
+        An empty name restores the default, MVR-<serialNumber>.
       security:
         - sessionAuth: []
       parameters:
@@ -4015,6 +4233,17 @@ components:
           $ref: '#/components/schemas/PatientInfo'
         activeCamera:
           type: integer
+        streamWatchers:
+          type: array
+          items:
+            $ref: '#/components/schemas/StreamWatcher'
+    StreamWatcher:
+      type: object
+      properties:
+        name:
+          type: string
+        ip:
+          type: string
     AreaOfInterest:
       type: object
       required: [left, top, right, bottom]
@@ -4056,8 +4285,6 @@ components:
           type: string
         hasSignal:
           type: boolean
-        extendRange:
-          type: boolean
         width:
           type: integer
         height:
@@ -4093,10 +4320,18 @@ components:
           example: SYS=200123
         serialNumber:
           type: string
+        hostname:
+          type: string
+          description: Network name of the device, as /system/hostname returns. Since FW 261226.
+          example: MVR-abc01234
         modelName:
           type: string
           description: Device model in upper case ("MVR" if unknown).
           example: MVR436
+        displayModel:
+          type: string
+          description: Model name to show to the user (their modelName is MVR436). Present only when it differs from modelName. Since FW 261226.
+          example: MTR133
         withDisplay:
           type: boolean
           description: True if the device has a built-in display; omitted (= false) for models without display.
@@ -4152,6 +4387,7 @@ components:
           type: integer
         exportStatus:
           type: integer
+          description: Only for files tracked for export. 0 = scheduled, 1 = uploaded, 2 = upload error.
     FileInfo:
       type: object
       properties:
@@ -4163,9 +4399,12 @@ components:
           type: integer
     PatientInfo:
       type: object
-      # Based on MVR_api.md, this is a large object.
-      # A full definition would be very long.
-      # Using a generic object for brevity.
+      description: All fields are listed at study/start above. The patient ID is StudyID, notes are Notes.
+      additionalProperties: true
+      example:
+        StudyID: TPI381063
+        PatientLastName: Doe
+        PatientFirstName: John
     StudyStartRequest:
       type: object
       properties:
@@ -4203,7 +4442,7 @@ components:
               type: integer
     Overlay:
       type: object
-      # Based on MVR_overlays.md
+      # Based on section Overlays
       properties:
         id:
           type: integer
@@ -4221,7 +4460,7 @@ components:
             $ref: '#/components/schemas/OverlayElement'
     OverlayUpdate:
       type: object
-      # Based on MVR_overlays.md
+      # Based on section Overlays
       properties:
         id:
           type: integer
@@ -4262,7 +4501,7 @@ components:
         type:
           type: string
           enum: [text, image]
-        # Other properties from MVR_overlays.md
+        # Other properties from section Overlays
     StreamAuthorizationResponse:
       type: object
       properties:
@@ -4271,8 +4510,12 @@ components:
           enum: [ACCEPTED, REJECTED, FULL, TIMEOUT, ERROR]
         audio_enabled:
           type: boolean
+        record_enabled:
+          type: boolean
+          description: Setting streaming_allow_record; a viewer should offer saving the stream only when true
         pin:
           type: string
+          description: Present only when result is ACCEPTED.
     StreamStatusResponse:
       type: object
       properties:
@@ -4303,7 +4546,7 @@ components:
           type: string
     NotificationEvent:
       type: object
-      description: "A single notification event. Can be one of many types."
+      description: "A single notification event. Can be one of many types, see notify above."
     ValueResponseNumber:
       type: object
       properties:
