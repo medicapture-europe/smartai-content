@@ -2,13 +2,13 @@
 
 MVR device allows remote operation over http protocol. Remote computer can invoke http call to MVR's IP address that is shown on Information screen. MVR can be connected to network by ethernet cable or WiFi connection.
 
-MVR listens for requests on fixed port 3333.
+MVR listens for requests on a fixed port: **3333** for HTTP, or **3334** for HTTPS when *Use https* is on in the *Remote access* settings. Only one of the two is open at a time. The HTTPS certificate is self-signed, so the client has to accept it.
 
 The API is designed by principles described on [REST API Tutorial](https://www.restapitutorial.com/).
 MVR device acts as a server, and a remote computer is a client connecting to MVR.
 
 Example of address for http requests:
-`http://192.168.1.50:3333/api/`
+`http://192.168.1.50:3333/api/`, or with *Use https* on `https://192.168.1.50:3334/api/`
 Note: this example url, you need to replace IP address 192.168.1.50 by real address of your MVR device.
 
 The `api` part of url is fixed path where MVR listens for commands described here. More query parameters or path segments may be appended to end of this url.
@@ -2026,6 +2026,13 @@ info:
   description: API for remotely controlling the MVR device.
 servers:
   - url: http://{mvr_ip}:3333/api
+    description: HTTP (Use https off)
+    variables:
+      mvr_ip:
+        default: 192.168.1.50
+        description: IP address of the MVR device
+  - url: https://{mvr_ip}:3334/api
+    description: HTTPS (Use https on), self-signed certificate
     variables:
       mvr_ip:
         default: 192.168.1.50
