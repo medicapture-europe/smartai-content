@@ -561,7 +561,7 @@ When the Administrator password is lost, the "Advanced Settings" section is lock
 When the Administrator password is lost, the way to regain access depends on the device generation:
 
 - **Second-generation devices (MVR435, MVR436, MVR450, MVR460, MTR133, MTR156, MTR245):** a factory reset is unnecessary. On the login screen tap **Clean**, connect the dots in the "8" shape (1-4-2-3-1) and confirm **RESET SETTINGS TO DEFAULTS**. Activation Keys and the studies on all storages are kept.
-- **Previous-generation devices (MVR400, MVR405, MVR409, MVR420):** they have no Clean screen at login. Perform the Deep Factory Reset at power-on with the middle front button pressed (see the procedure below). It erases the Activation Keys and, on units with Embedded Storage, all studies on it.
+- **Previous-generation devices (MVR400, MVR405, MVR409, MVR420):** they have no Clean screen at login. Perform the Factory Reset at power-on with the middle front button pressed (see the procedure below). It erases the Activation Keys and, on units with Embedded Storage, all studies on it.
 
 #### Reset device to factory default procedure for MVR and MTR series devices
 
@@ -573,9 +573,9 @@ When the Administrator password is lost, the way to regain access depends on the
 - From FW 261210 restored settings take effect at once; on older firmware restart the device after restoring settings.
   Notes on restore saved settings: There are 2 ways to restore settings: REPLACE and MERGE. REPLACE makes the device's settings the backup's; MERGE keeps settings the backup does not have. From FW 261210, both modes keep what belongs to the target device when the backup comes from another device (Activation Keys, fixed IP address, hostname, device name, location and DICOM AE titles), so REPLACE is the way to copy one fully configured device's settings to many devices. See "Settings Backup and Restore" above.
 
-#### Deep Factory Reset Procedure for MVR (MVR420), MVR Pro (MVR409) and MVR Lite (MVR400, MVR405) devices
+#### Factory Reset Procedure at power-on for MVR (MVR420), MVR Pro (MVR409) and MVR Lite (MVR400, MVR405) devices
 
-Deep Factory Reset can be performed when settings menu is not available due to the lost passwords and other unexpected condition. It erases all settings, including Activation Keys, and, on units with Embedded Storage, all studies on it.
+Factory Reset can be performed when settings menu is not available due to the lost passwords and other unexpected condition. It erases all settings, including Activation Keys, and, on units with Embedded Storage, all studies on it.
 
 - Turn MVR device with the main switch on the back panel.
 
