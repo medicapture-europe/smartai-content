@@ -552,7 +552,7 @@ Before FW 261210 a restore took the backup's Activation Keys as they were: on an
 
 Performing a factory default reset resets all user and system settings to default. Factory Reset helps resolve system errors, before upgrading from an old Firmware version. It can also be done before transferring the device to another department or user to clear old settings, user accounts, and other configurations.
 
-Information and recordings on the physical internal drive (HDD or SSD) of the MVR device remain preserved during the Factory Reset. Exception, units with Embedded Storage (FW 261215+; no internal HDD or SSD, the built-in eMMC is shown as Internal Storage): the Factory Reset erases all studies on it. Copy the studies to USB or to the network first. The recorder shows a warning before the reset. When you need to clean the Internal Storage from the recordings, perform "Format Internal Storage" from the "UPDATE / DEFAULT" screen menu.
+Information and recordings on the physical internal drive (HDD or SSD) of the MVR device remain preserved during the Factory Reset. Exception, units with Embedded Storage (FW 261215+; no internal HDD or SSD, the built-in eMMC is shown as Internal Storage): the Factory Reset erases all studies on it. Copy the studies to USB or to the network first. The recorder shows a warning before the reset. "Reset settings to default" is a different function: it does not erase studies, also not on units with Embedded Storage. When you need to clean the Internal Storage from the recordings, perform "Format Internal Storage" from the "UPDATE / DEFAULT" screen menu.
 
 #### Lost Passwords
 
