@@ -18,9 +18,49 @@ MVR Remote Configuration is intended for use by IT administrators and allows use
 - Obtain your IT administrator’s device IP address and enter it in the Manual IP Setup section.  
 - Press Set to confirm.
 
-#### Find Devices: list all recorders on the network (FW 261226+, MVR435/436/450/460, MTR133/156/245)
+#### The recorder's home page in a web browser (FW 261226+, MVR435/436/450/460, MTR133/156/245)
 
-Open the device address in a browser (e.g. http://192.168.1.233:3333) and click **Find Devices** (or open http://192.168.1.233:3333/devices directly). No password is needed. Enter the network, such as **192.168.1.0/24** or **192.168.1.0/255.255.255.0**, and press **Search**. The table lists every recorder found with its **IP address, serial number, model, app version, department, location and device name**. Click a recorder to open its web page. Remote Access must be enabled on each recorder to be found.
+Open the recorder's address in a browser: `https://<recorder address>:3334`, or `http://<recorder address>:3333` with **Use https** off. **Remote Access** must be on. The home page needs no sign-in. It shows the model, institution, department, location, device name and Device ID of the recorder, and has 4 entries:
+
+| Entry | Address | What it is for |
+|---|---|---|
+| **Remote Configuration** | `/config` | Settings, files and firmware for IT administrators |
+| **Video stream** | `/stream` | Live video of this recorder's study |
+| **All Recorders** | `/recorders` | Find the recorders on the network and watch the live video of up to 4 of them |
+| **Remote Control** | `/screen` | See and operate the recorder's whole screen (HTTPS only) |
+
+The **Home** button in the header of every page leads back to the home page.
+
+#### All Recorders: find the recorders on the network (FW 261226+, MVR435/436/450/460, MTR133/156/245)
+
+Open the recorder's address in a browser (e.g. https://192.168.1.233:3334) and click **All Recorders** (or open https://192.168.1.233:3334/recorders directly). Sign in with the Remote Access password, the API password or a user account of this recorder. The search opens by itself when no recorder is chosen yet; later, open it with the **Find recorders** button in the header. After a sign-in with a user name, the search also asks for the Remote Access or API password.
+
+Enter the network, such as **192.168.1.0/24** or **192.168.1.0/255.255.255.0**, and press **Search**. The table lists every recorder found with its **IP address, hostname, Device ID, model, app version, department, location and device name**.
+
+- Click an IP address to open that recorder's web page in a new tab.
+- Tick a recorder, or click its row, to choose it for live video (up to 4, see below).
+- Remote Access must be enabled on each recorder to be found.
+- The search does not take over the recorder's screen and works while someone else is signed in.
+
+#### All Recorders: watch the live video of up to 4 recorders at once (FW 261226+, MVR435/436/450/460, MTR133/156/245)
+
+For one supervisor who watches several rooms: the **All Recorders** page shows the live video of up to 4 recorders in a 2 × 2 grid. Choose them in the search (see above) and press **Show live video**. Click a picture to enlarge it, with the others beside it; click again or press Esc to go back. The browser remembers the chosen recorders, but no passwords.
+
+**Requirements:** Remote Access on the recorder whose page is open; Remote Access, Streaming and an active study on each recorder to watch. All videos come through the recorder whose page is open, so there is only one address to open and one certificate to accept. This needs no video encoder on that recorder.
+
+- **Passwords:** the sign-in is tried on every chosen recorder. A recorder that refuses it asks for its own user name and password in its picture. Passwords are kept only until the page is closed.
+- **Allow:** without **Always allow**, each recorder asks its operator once per study, and the picture shows "Waiting for Allow at the recorder". After a denial or no answer, press **Ask again**. For unattended rooms, turn on **Always allow** on each recorder (Settings → Advanced → Connections → Remote Access → Streaming).
+- **Sound:** off at first, then only from the enlarged picture.
+- **Interruptions:** a lost camera signal, the end of a study or a lost connection shows only in that recorder's picture, which recovers by itself. A picture that stands still for 5 seconds is darkened.
+- **Hidden page:** the videos stop after 30 seconds in the background and continue when the page is shown again. After 15 minutes the page signs out.
+- **Second supervisor:** sign in with a different user account, or open the page of another recorder. Use only one All Recorders tab per browser.
+- **Audit Trail:** the recorder whose page is open lists the start and stop of each video (System category). The watched recorders see that recorder's address as the viewer.
+
+| Message or symptom in All Recorders | Cause and fix |
+|---|---|
+| No picture: "No study", "Video streaming is off" or "No connection" | Check Remote Access, Streaming and an active study on that recorder |
+| "Waiting for Allow at the recorder" | Someone at that recorder must tap Allow, or turn on Always allow there |
+| "Another recorder at this address" | The IP address now belongs to a different recorder: search again and choose it again |
 
 #### Open a recorder by its name instead of its IP address (FW 261226+, MVR435/436/450/460, MTR133/156/245)
 
@@ -139,7 +179,8 @@ Remote Control shows the recorder's whole screen in a web browser on a PC, Mac, 
 |---|---|---|---|
 | **Remote Control** (FW 261226+) | `https://<recorder address>:3334/screen` | See, hear and operate the whole screen in a browser | Continues; both sides see and operate the same screen |
 | **MVR Remote Configuration** | `:3333/config` | Settings, files and firmware for IT administrators | Blocked during the session; needs the home screen |
-| **Streaming** (Watch Live Video) | `:3333/stream` | Watch the live camera video of a study, up to 4 viewers, no control | Continues |
+| **Streaming** (Video stream) | `:3333/stream` | Watch the live camera video of a study, up to 4 viewers, no control | Continues |
+| **All Recorders** (FW 261226+) | `/recorders` | Find the recorders on the network; watch the live video of up to 4 of them, no control | Continues |
 | **MVR Remote App** | Android app | Operate the recorder from an Android tablet or phone | See MVR Remote App above |
 
 ## Turn on Remote Control
