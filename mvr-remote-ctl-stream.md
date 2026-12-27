@@ -22,6 +22,14 @@ MVR Remote Configuration is intended for use by IT administrators and allows use
 
 Open the device address in a browser (e.g. http://192.168.1.233:3333) and click **Find Devices** (or open http://192.168.1.233:3333/devices directly). No password is needed. Enter the network, such as **192.168.1.0/24** or **192.168.1.0/255.255.255.0**, and press **Search**. The table lists every recorder found with its **IP address, serial number, model, app version, department, location and device name**. Click a recorder to open its web page. Remote Access must be enabled on each recorder to be found.
 
+#### Open a recorder by its name instead of its IP address (FW 261226+, MVR435/436/450/460, MTR133/156/245)
+
+Open `https://<hostname>.local:3334` (or `http://<hostname>.local:3333` with **Use https** off), for example https://MVR1.local:3334. **Remote Access** must be on.
+
+- **Set the hostname** in the browser Remote Configuration, **System → Hostname**. Letters, digits and single hyphens inside, at most 63 characters. Without a custom name it is `MVR-<Device ID>`.
+- It works only when the computer and the recorder are in the **same subnet**, and some hospital networks block it (mDNS, UDP port 5353). In other subnets, ask IT for an entry in the hospital's DNS, or use the IP address.
+- The browser's certificate warning is the same as with the IP address.
+
 
 ## MVR Remote App
 

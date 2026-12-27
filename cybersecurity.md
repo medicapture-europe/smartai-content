@@ -44,7 +44,8 @@ When preparing the network for connection to the MVR/MTR device, the following s
 | Remote control API | TCP/IP, HTTP, HTTPS | Remote control API allows device discovery, and requires authentication for function control. Remote API does not allow any code execution and has no access to the OS. Port 3333 is used for HTTP, and port 3334 is used for HTTPS.
 The remote control is disabled, and ports are closed by default. |
 | Audit log export | Syslog (RFC 5424) over UDP, TCP or TLS | Optional, manual export of the audit log by an Administrator to a syslog server / SIEM. Outbound only; default port 514 for UDP/TCP, 6514 for TLS (configurable). |
-| Ports |  | There are no other open ports; the device only accepts TCP responses for DICOM, remote control API and replies to ICMP ping requests. |
+| Name in the local network | mDNS, UDP 5353 | FW 261226+: always on. Answers for the recorder's own name in the local subnet. |
+| Ports |  | There are no other open ports; the device only accepts TCP responses for DICOM, remote control API and replies to ICMP ping requests and, from FW 261226, to mDNS queries for its own name. |
 
 ## Data at rest and in transit
 
@@ -133,7 +134,7 @@ Study folders are named `Date_Time_PatientID_DeviceID`. Folder names cannot be e
 
 Applicable device models: MVR435, MVR436, MVR450, MVR460, MTR133, MTR156, MTR245.
 
-Network services are **off by default** to minimize the attack surface and provide a secure out-of-the-box experience — Remote Access requires a unique password to be assigned when first enabled. NTP synchronizes automatically with hospital time servers for accurate recording timestamps (see Networking below).
+Network services are **off by default** (except mDNS from FW 261226, which only answers for the recorder's own name) to minimize the attack surface and provide a secure out-of-the-box experience — Remote Access requires a unique password to be assigned when first enabled. NTP synchronizes automatically with hospital time servers for accurate recording timestamps (see Networking below).
 
 ## Communication Ports
 
@@ -146,6 +147,7 @@ Network services are **off by default** to minimize the attack surface and provi
 | DICOM MWL | 104 | TCP | Inbound/Outbound | Disabled by default | Modality Worklist queries for patient data. Client. |
 | Samba/SMB | 445 | TCP | Outbound | Disabled by default | Mapping network drives for automated file storage. Client. |
 | NTP | 123 | UDP | Outbound | Disabled by default | Device initiates requests to external servers for time synchronization. Client. |
+| mDNS | 5353 | UDP | Inbound/Outbound | Always on (FW 261226+) | Answers for the recorder's own name in the local subnet. |
 | Syslog | 514 (UDP/TCP), 6514 (TLS); configurable | UDP, TCP or TLS | Outbound | Used only on manual export | Audit log export to a syslog server / SIEM (RFC 5424). Client. |
 
 ---
@@ -458,7 +460,7 @@ The MTR recorder uses a proprietary hardened operating system designed for maxim
 
 ## Network Security
 
-- Services Off by Default: To minimize the attack surface and ensure a secure "out-of-the-box" experience, all network services (such as Remote Access, DICOM, and HL7) are turned off by default. They must be explicitly enabled and configured by an administrator.
+- Services Off by Default: To minimize the attack surface and ensure a secure "out-of-the-box" experience, all network services (such as Remote Access, DICOM, and HL7) are turned off by default. They must be explicitly enabled and configured by an administrator. Exception: mDNS (UDP 5353, FW 261226+) is always on and only answers for the recorder's own name in the local subnet.
 - Remote Access: When enabled, it requires a unique password.
 - Remote Control (FW 261226+; the recorder's whole screen in a web browser): off by default, HTTPS only (port 3334), Admin or User account or the Remote Access password (no Guests), one session at a time. By default each session must be allowed at the recorder, where a banner names the remote user and address and can end the session. Sessions end after 15 minutes without input and are recorded in the Audit Trail.
 - NTP (Network Time Protocol): Automatically synchronizes the clock with hospital time servers. Accurate time-stamping is critical for security and medical records.
