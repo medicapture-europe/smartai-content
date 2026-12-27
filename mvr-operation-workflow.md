@@ -346,7 +346,7 @@ To ensure your MTR recorder remains secure and up to date, MediCapture regularly
 - Once the new version is available, download the update file and copy it to the root of the USB drive.
 - Insert the USB drive into any available USB port on the MTR recorder.
 - Go to Settings ➤ Advanced ➤ System ➤ Update & Default. Select Update firmware. Select the update file. The file will be copied to the device.
-- Remove the USB drive and confirm the update action.
+- Remove the USB drive (not on units with Embedded Storage: they upgrade from the USB stick, so leave it connected) and confirm the update action.
 - The device will restart.
 - The system will automatically detect the file, validate its digital signature to ensure it is an authentic, untampered update from MediCapture, and install it.
 - Completion: Once the update is applied, the MTR recorder will reboot automatically. You can verify the new version number in the INFORMATION screen.
