@@ -1,6 +1,6 @@
 # FilmGrid
 
-Available since firmware FW 261210.
+Available since firmware FW 261226.
 FilmGrid turns a paused video into a 3 × 3 grid of nine video frames. The current frame sits in the center. Four frames before it and four frames after it surround it (consecutive frames, or every 2nd, 3rd, 4th or 6th frame), so you can see what happened just before and just after a moment without scrubbing back and forth.
 
 ## Why use FilmGrid

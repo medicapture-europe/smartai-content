@@ -499,7 +499,7 @@ freeze_position // Int 0..5 corner; 0=off, 5=full screen
 stamp // Int 0..4
 pre_recording // Int seconds 0, 5, 10, 15, 20, 30; 0 = off (default). Since FW 261125 (see *Pre-recording* in recorder-features.md)
 video_time_limit // Int seconds 0..600
-video_file_size_limit // Int MB 50..4076; 0 = default (4 GB). Recording continues in a next file when the size is reached. Since FW 261222
+video_file_size_limit // Int MB 50..4076; 0 = default (4 GB). Recording continues in a next file when the size is reached. Since FW 261226
 time_lapse_speed // Int time multiplier (e.g. 60 = 1min->1sec)
 video_pip // Int 0..4 corner; 0=off
 video_pip_size // Int percent size of screen
@@ -586,7 +586,7 @@ Optional text filters of the worklist search; when empty or missing, not used as
 
 `modality` = Modality (0008,0060)
 
-Before FW 261222 there was `match_scheduled_aet` (Int, 1 = on) instead of `scheduled_station_aet`. It is still accepted:
+Before FW 261226 there was `match_scheduled_aet` (Int, 1 = on) instead of `scheduled_station_aet`. It is still accepted:
 if it is 1 and `scheduled_station_aet` is missing, `device_title` is used as `scheduled_station_aet`.
 Device with such older settings returns `match_scheduled_aet` until its worklist settings are changed.
 
@@ -1241,7 +1241,7 @@ and there is no active recording (except of paraller recording, which allows cam
 
 
 #### `GET /api/study/camera/aoi`
-Available since FW 261222. Needs an active study.  
+Available since FW 261226. Needs an active study.  
 Area of interest (AOI) of the active camera: the part of the picture that is recorded and captured in images, the same as set with the on-screen AOI editor. The live preview and the stream still show the whole picture, with the AOI marked by a frame.
 The AOI is remembered per video input and signal resolution (`aoi_list` setting).
 

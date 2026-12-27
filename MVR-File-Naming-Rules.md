@@ -22,13 +22,13 @@ Folders are named using timestamps and device or patient information to ensure p
 
 ### Setting: "Add Patient ID to study folder name"
 
-Location: **Settings → Study info settings** (firmware released after FW 261125).
+Location: **Settings → Study info settings** (FW 261226+).
 
 - **On** (default): the folder name includes the Patient ID, e.g. `20240521_162707_AV35674_20bd4b50`. The settings screen shows a warning: *"Patient ID in folder names is not HIPAA compliant: folder names are not encrypted."*
 - **Off**: no Patient ID in the folder name, e.g. `20240521_162707_20bd4b50`.
 - Patient information files and reports inside the folder are encrypted on Internal storage, but folder names cannot be encrypted, so a Patient ID in a folder name is readable on any storage. **For HIPAA compliance, turn this setting Off.**
 - The setting applies to new studies. Existing folders are not renamed.
-- Studies with **Custom** study info (FW 261208+) never have an ID in the folder name.
+- Studies with **Custom** study info (FW 261226+) never have an ID in the folder name.
 
 ### Legacy Naming Rule (Stamp Folder Names: OFF)
 

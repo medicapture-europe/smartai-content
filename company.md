@@ -156,7 +156,7 @@ Registering MediCapture products is quick and easy:
 
   You can use the backup function in the Archive to copy studies from the internal storage to a USB storage device before formatting the internal memory.
 
-  Patient information files and reports on the internal storage are encrypted with a device-unique key (firmware released after FW 261125). Encryption does not replace the obligation above. Encrypted patient files cannot be read after a mainboard replacement, so export studies before sending a device for a repair that may replace the mainboard.
+  Patient information files and reports on the internal storage are encrypted with a device-unique key (FW 261226+). Encryption does not replace the obligation above. Encrypted patient files cannot be read after a mainboard replacement, so export studies before sending a device for a repair that may replace the mainboard.
 
   If MediCapture determines that personal data or PHI is stored on the device, or if there is only reasonable suspicion that this is the case, the device will be returned at the user's expense, and the user will be instructed to resend the device in the condition described hereinabove.
 * Customer covers inbound shipping costs to MediCapture.
@@ -268,7 +268,7 @@ Registering MediCapture products is quick and easy:
   * **Study Timeline** feature added: a timestamped log of study events and annotations stored in each Study folder, enabling study annotations from external web apps (July).  
   * **Video Management Solutions (VMS)** launched together with the **MVX441** 4×4 medical video matrix: one interface for video routing, recording, archiving and sharing, powered by an MTR touchscreen recorder and the MVX441; offered as VMS Pro and VMS Lite.  
   * Pre-recording feature added: recordings start with up to 30 seconds of video buffered before the Record button is pressed (November, FW 261125).  
-  * **Run in Study** web apps and **Custom** study info added: a site's own web app provides a custom study info form, an overlay over the live camera preview for study annotations in the timeline, and a findings form at Finish Study that writes the body of the study report, e.g. for clinical trials (December, FW 261208; findings form FW 261214).
+  * **Run in Study** web apps and **Custom** study info added: a site's own web app provides a custom study info form, an overlay over the live camera preview for study annotations in the timeline, and a findings form at Finish Study that writes the body of the study report, e.g. for clinical trials (December, FW 261226).
 
 ## **Disinfection & Cleaning Instructions**
 

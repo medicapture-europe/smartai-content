@@ -9,7 +9,7 @@
 - Storage for recordings can be selected from the Internal Storage, USB Storage, and Network Storage (NAS).
 - Parallel recording, when two video inputs can be combined into a single Picture-in-Picture composite video or recorded independently.
 - Smart workflow including Study management, patient information input, and editing, video recording with simultaneous image capturing, file archive, review of the recordings with the ability to edit and annotate images, create PDF reports, trim videos, copy or delete recordings.
-- FilmGrid (FW 261214+): a paused video shown as a 3 × 3 grid of nine frames around the current frame, for frame-by-frame review of swallowing studies (FEES, MBSS) and vocal folds (videostroboscopy, laryngoscopy).
+- FilmGrid (FW 261226+): a paused video shown as a 3 × 3 grid of nine frames around the current frame, for frame-by-frame review of swallowing studies (FEES, MBSS) and vocal folds (videostroboscopy, laryngoscopy).
 - Manual input of the patient data, procedure description, and surgeon name and notes.
 - Automatic Video Repair (AVR), ensuring that videos are not lost if the recorder loses power or when a USB stick is accidentally removed during a recording session.
 - USB Storage Disablement feature for health care facilities with the restricted use of removable storage
@@ -58,7 +58,7 @@ It's important to note that the device's Serial Number is only printed on the la
   - Video and audio streaming;
   - Integration with hospital information and imaging systems via optional DICOM upgrade package AKDICOM;
   - Remote control over the network from the web browser, tablet, or smartphone with MVR Remote App or API;
-  - **Remote Control** (FW 261212+, MVR435/436/450/460, MTR133/156/245): see, hear and operate the recorder's whole screen from a web browser over HTTPS, also during a study (see mvr-remote-ctl-stream.md);
+  - **Remote Control** (FW 261226+, MVR435/436/450/460, MTR133/156/245): see, hear and operate the recorder's whole screen from a web browser over HTTPS, also during a study (see mvr-remote-ctl-stream.md);
   - The ability to connect wireless BT devices: BT headsets for audio recording, BT HID devices for UI.
 
 ### Video Playback Speed Control Feature of MVR and MTR series devices
@@ -78,7 +78,7 @@ It's important to note that the device's Serial Number is only printed on the la
   - Short tap reduces/advances video playback speed by one step.
   - Long press adjusts play speed to the slowest/fastest value.
 
-### FilmGrid Frame Grid Review of MVR and MTR series devices (FW 261210+)
+### FilmGrid Frame Grid Review of MVR and MTR series devices (FW 261226+)
 
 - FilmGrid turns a **paused** video in playback review into a **3 × 3 grid** of nine frames: the current frame in the center, four frames before and four after it.
 - **Frame spacing 1, 2, 3, 4 or 6**: consecutive frames, or every 2nd to 4th frame (spacing 4 spans 33 frames).
@@ -222,9 +222,9 @@ One app can be selected as the default home app, and it will start automatically
 
 In Portrait orientation, an External App can run under the live camera view at the bottom half of the screen.
 
-### Run in Study (FW 261208+)
+### Run in Study (FW 261226+)
 
-An external app with the purpose **Run in Study** (replaces the earlier "Run in Live Study" option) runs with the Study. It can provide a **custom Study Info form** (`study_info.html`, used when Settings → System → Study Info is set to **Custom**) and a transparent **overlay over the live camera preview** (`study_active.html`) whose buttons show custom information and inject events into the Study timeline, providing a study annotation tool. From **FW 261214** it can also provide a **findings form** (`study_end.html`) that opens at **Finish study**, and later with **Edit → Findings** in Archive; the findings become the body of the report. A typical application is a clinical trial with custom study info, study annotations stored in the timeline along with the recordings, and end-of-study findings in the report. Details: external-web-applications.md, section *Web Apps in Study*.
+An external app with the purpose **Run in Study** (replaces the earlier "Run in Live Study" option) runs with the Study. It can provide a **custom Study Info form** (`study_info.html`, used when Settings → System → Study Info is set to **Custom**) and a transparent **overlay over the live camera preview** (`study_active.html`) whose buttons show custom information and inject events into the Study timeline, providing a study annotation tool. It can also provide a **findings form** (`study_end.html`) that opens at **Finish study**, and later with **Edit → Findings** in Archive; the findings become the body of the report. A typical application is a clinical trial with custom study info, study annotations stored in the timeline along with the recordings, and end-of-study findings in the report. Details: external-web-applications.md, section *Web Apps in Study*.
 
 ## Support for multiple USB cameras
 
@@ -321,7 +321,7 @@ Pre-recording runs one additional video encoder in the background while the Live
 
 Applicable device models: MVR435, MVR436, MVR450, MVR460, MTR133, MTR156, MTR245. Not available for the previous-generation MVR400, MVR405, MVR409, MVR420.
 
-Available since firmware version FW 261209.
+Available since firmware version FW 261226.
 
 Category: Storage / usability. Workflow stages: Start, Live Study, Archive.
 
@@ -516,7 +516,7 @@ Location: Settings -> Advanced -> Update & Default "UPDATE / DEFAULT" screen off
 
 ### Settings Backup and Restore for MVR and MTR series devices
 
-The settings backup has two purposes: **save before a factory reset** (restore afterwards and the device is as before, Activation Keys and network settings included), and **set up many devices the same way** (configure one device, save its backup, restore it on the other devices; each device keeps what belongs to it). The rules below apply from **FW 261210**; the device screen, the browser Remote Configuration and the API use the same backup file and the same rules.
+The settings backup has two purposes: **save before a factory reset** (restore afterwards and the device is as before, Activation Keys and network settings included), and **set up many devices the same way** (configure one device, save its backup, restore it on the other devices; each device keeps what belongs to it). The rules below apply from **FW 261226**; the device screen, the browser Remote Configuration and the API use the same backup file and the same rules.
 
 **Where to save and restore**
 
@@ -536,7 +536,7 @@ The settings backup has two purposes: **save before a factory reset** (restore a
 - **Fixed (static) IP address and hostname:** the target device keeps its own.
 - **Device name, location and DICOM identity** (PACS and Worklist AE titles, scheduled station name, PACS local port): the target device keeps its own values; a value that is empty on the target device is taken from the backup. A freshly reset device therefore takes the device name, location and PACS AE title from the backup (its Worklist AE title is the model name after a reset, so that one stays).
 
-Before FW 261210 a restore took the backup's Activation Keys as they were: on another device they were invalid and were removed together with the device's own keys. Restore another device's backup only on FW 261210 or later.
+Before FW 261226 a restore took the backup's Activation Keys as they were: on another device they were invalid and were removed together with the device's own keys. Restore another device's backup only on FW 261226 or later.
 
 **Merge or Replace:**
 
@@ -552,7 +552,7 @@ Before FW 261210 a restore took the backup's Activation Keys as they were: on an
 
 Performing a factory default reset resets all user and system settings to default. Factory Reset helps resolve system errors, before upgrading from an old Firmware version. It can also be done before transferring the device to another department or user to clear old settings, user accounts, and other configurations.
 
-Information and recordings on the physical internal drive (HDD or SSD) of the MVR device remain preserved during the Factory Reset. Exception, units with Embedded Storage (FW 261215+; no internal HDD or SSD, the built-in eMMC is shown as Internal Storage): the Factory Reset erases all studies on it. Copy the studies to USB or to the network first. The recorder shows a warning before the reset. "Reset settings to default" is a different function: it keeps the Activation Keys and does not touch the studies on any storage, including Embedded Storage. The same applies to the "8" gesture reset (1-4-2-3-1) in Clean screen mode. When you need to clean the Internal Storage from the recordings, perform "Format Internal Storage" from the "UPDATE / DEFAULT" screen menu.
+Information and recordings on the physical internal drive (HDD or SSD) of the MVR device remain preserved during the Factory Reset. Exception, units with Embedded Storage (FW 261226+; no internal HDD or SSD, the built-in eMMC is shown as Internal Storage): the Factory Reset erases all studies on it. Copy the studies to USB or to the network first. The recorder shows a warning before the reset. "Reset settings to default" is a different function: it keeps the Activation Keys and does not touch the studies on any storage, including Embedded Storage. The same applies to the "8" gesture reset (1-4-2-3-1) in Clean screen mode. When you need to clean the Internal Storage from the recordings, perform "Format Internal Storage" from the "UPDATE / DEFAULT" screen menu.
 
 #### Lost Passwords
 
@@ -570,8 +570,8 @@ When the Administrator password is lost, the way to regain access depends on the
 - Confirmation dialogue will pop up. "Are you sure? You may want to backup settings first". If desired, tap the "Backup settings" button to save settings (including Activation Keys, report images, custom AI models and uploaded web apps) to the USB Storage, because Reset device to factory default procedure will erase all settings, including Activation Keys.
 - After Reset contirmation, device will automatically restart, floating circles will be displayed during the reset procedure, and device will restart again to a normal working mode. The process may take 3-5 minutes to complete.
 - Once back to working mode, you may restore saved settings from the USB Storage: on the same device everything returns, including Activation Keys.
-- From FW 261210 restored settings take effect at once; on older firmware restart the device after restoring settings.
-  Notes on restore saved settings: There are 2 ways to restore settings: REPLACE and MERGE. REPLACE makes the device's settings the backup's; MERGE keeps settings the backup does not have. From FW 261210, both modes keep what belongs to the target device when the backup comes from another device (Activation Keys, fixed IP address, hostname, device name, location and DICOM AE titles), so REPLACE is the way to copy one fully configured device's settings to many devices. See "Settings Backup and Restore" above.
+- From FW 261226 restored settings take effect at once; on older firmware restart the device after restoring settings.
+  Notes on restore saved settings: There are 2 ways to restore settings: REPLACE and MERGE. REPLACE makes the device's settings the backup's; MERGE keeps settings the backup does not have. From FW 261226, both modes keep what belongs to the target device when the backup comes from another device (Activation Keys, fixed IP address, hostname, device name, location and DICOM AE titles), so REPLACE is the way to copy one fully configured device's settings to many devices. See "Settings Backup and Restore" above.
 
 #### Factory Reset Procedure at power-on for MVR (MVR420), MVR Pro (MVR409) and MVR Lite (MVR400, MVR405) devices
 
@@ -607,7 +607,7 @@ The terms "update" and "upgrade" are interchangeable. Some newer firmware versio
 
 Get the latest MVR firmware, with free improvements and new features, from your sales representative or directly from MediCapture. Request it from the https://medicapture.com/support/ website or contact your regional MediCapture office. Firmware is delivered as a digital download, in a single file of approximately 900MB in size.
 
-Firmware versions are dates (YYMMDD, e.g. 261222). Your sales representative or MediCapture support will tell you which version is current for your model. Current versions are available to download from https://medicapture.com/portal/firmware/. Register your device (free) to obtain access.
+Firmware versions are dates (YYMMDD, e.g. 261226). Your sales representative or MediCapture support will tell you which version is current for your model. Current versions are available to download from https://medicapture.com/portal/firmware/. Register your device (free) to obtain access.
 
 #### Check the actual firmware version of MVR and MTR series device
 
@@ -636,23 +636,23 @@ Check your actual installed firmware version by going to ►Information ►Syste
 
 Start update/upgrade process from ► System ► Upgrade Firmware tab; select firmware file and confirm update. Sending the firmware file to your MVR may take a few minutes. Once the upgrade screen on your device changes back to the login screen, the remote update procedure of the recorder has started. Wait 5 minutes, and log in again to verify that the new firmware version has been installed.
 
-#### Downgrade the firmware to an older version (from FW 261222; MVR435/436/450/460, MTR133/156/245)
+#### Downgrade the firmware to an older version (from FW 261226; MVR435/436/450/460, MTR133/156/245)
 
-Starting with **FW 261222**, a device can be **downgraded** to an older firmware version. Typical uses:
+Starting with **FW 261226**, a device can be **downgraded** to an older firmware version. Typical uses:
 
 - **Try new firmware without risk of being stuck on it:** install the new version and go back to the version that works for you if needed.
 - **Customer-approved firmware:** new devices shipped with recent firmware can be downgraded at service locations to the version approved by a specific customer.
 
 **Before the downgrade:**
 
-- After installing FW 261222 or newer, let the device **start fully and run for a few minutes** before downgrading.
+- After installing FW 261226 or newer, let the device **start fully and run for a few minutes** before downgrading.
 - Settings are kept, but some newer settings may return to defaults. Saving a settings backup first is recommended (see Settings Backup and Restore).
 
 **How to downgrade:** use the same procedure as for an upgrade (see above) with the update file (`.upd`) of the older version for your model. With a USB flash drive, keep **only that one update file** in its root folder: the recorder offers the newest version it finds there. Check the version number shown in the confirmation before you continue.
 
 **After the downgrade:** check the firmware version on the INFORMATION screen, and check your settings.
 
-**Limitation:** once the device runs firmware older than FW 261222, it can **only be upgraded**. To go to another older version, first upgrade to FW 261222 or newer, let it run for a few minutes, then downgrade.
+**Limitation:** once the device runs firmware older than FW 261226, it can **only be upgraded**. To go to another older version, first upgrade to FW 261226 or newer, let it run for a few minutes, then downgrade.
 
 ## Network Settings for MVR and MTR series devices
 

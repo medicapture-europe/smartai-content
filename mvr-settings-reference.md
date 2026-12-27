@@ -2,7 +2,7 @@
 
 Settings: Video/Audio, System, Archive, Advanced.
 
-## Search settings: find a setting by name (FW 261222+, MVR435/436/450/460, MTR133/156/245)
+## Search settings: find a setting by name (FW 261226+, MVR435/436/450/460, MTR133/156/245)
 
 There are many settings; use **Search settings** when you don't know where one is.
 
@@ -71,7 +71,7 @@ Video/Audio
 - Study Info
   Study Info
   
-  - Patient Info selection: Off, Human, Veterinarian, Custom (FW 261208+: site-defined fields entered in the form of a "Run in Study" web app; not medical, no DICOM/Worklist/PACS; encrypted on Internal storage from FW 261214, unencrypted before).
+  - Patient Info selection: Off, Human, Veterinarian, Custom (FW 261226+: site-defined fields entered in the form of a "Run in Study" web app; not medical, no DICOM/Worklist/PACS; encrypted on Internal storage).
   - Auto start of Study: Off/On.
   - Worklist search and worklist server setup.
   - Add Patient ID to study folder name: On (default)/Off. While On, a warning shows that Patient ID in folder names is not HIPAA compliant because folder names are not encrypted. Turn Off for HIPAA compliance.
@@ -187,9 +187,10 @@ Video/Audio
       - Stream resolution (maximum, never above the camera's): 2160p, 1080p, 720p (default), 480p.
       - Stream frame rate (maximum, never above the camera's): 60, 30 (default), 15 fps.
       - Stream quality: Normal (default, a quarter of the recording bitrate), Super (the recording bitrate, e.g. remote presentations).
+      - Allow record stream (FW 261226+; viewers can record the stream in their browser): Off (default)/On.
       - An amber warning at the top of the screen when recording (two storages with different resolutions, parallel recording) plus the stream or Remote Control may exceed the video encoders (2× 4K60).
     
-    - Remote Control (FW 261212+). See, hear and control the recorder's whole screen from a web browser at https://<recorder address>:3334/screen; needs Use https On.
+    - Remote Control (FW 261226+). See, hear and control the recorder's whole screen from a web browser at https://<recorder address>:3334/screen; needs Use https On.
       
       - Remote Control: Off (default)/On.
       - Ask on device (each session must be allowed at the recorder): Off/On (default).
@@ -197,6 +198,7 @@ Video/Audio
       - Remote Control resolution (maximum, never above the display's): 1080p, 720p (default), 480p.
       - Remote Control frame rate: 60, 30 (default), 15, 5 fps.
       - Remote Control quality: Normal (default), Super (4 times the bitrate).
+      - Allow record remote control (shows the Snapshot and Record buttons in the browser; turned off during a session, it stops and saves a running recording): Off (default)/On.
     
     - API access. Password for the non-blocking API access. Allows simultaneous local use and remote API control.
   
@@ -218,7 +220,7 @@ Video/Audio
       - URL
       - 16:9: Off/On, force this app to display in a 16:9 ratio.
       - Block screen saver: Off/On, screen saver will not be activated when this app is shown.
-      - Purpose: Run in Study (FW 261208+, replaces "Run in Live Study"): the app runs with the Study; its study_info.html is the Custom Study Info form and its study_active.html runs as a transparent overlay over the live camera preview (e.g. annotation buttons that inject events into the Study timeline); its study_end.html (FW 261214+) is the findings form opened at Finish Study and by Archive → Edit → Findings, which writes the report body. Not shown as a tile, cannot be the default app; only the first enabled Run in Study app is used.
+      - Purpose: Run in Study (FW 261226+, replaces "Run in Live Study"): the app runs with the Study; its study_info.html is the Custom Study Info form and its study_active.html runs as a transparent overlay over the live camera preview (e.g. annotation buttons that inject events into the Study timeline); its study_end.html (FW 261226+) is the findings form opened at Finish Study and by Archive → Edit → Findings, which writes the report body. Not shown as a tile, cannot be the default app; only the first enabled Run in Study app is used.
       - Test, Add, Update.
     
     - List of External Apps with an individual enable button.
@@ -234,7 +236,7 @@ Video/Audio
 - Update & Default
   Update & Default
   
-  - Backup settings to USB stick: Save, Restore (Merge or Replace). The `.mvrbackup` file holds settings, Activation Keys, report images, custom AI models and uploaded web apps; restored on another device, that device keeps its Activation Keys, IP address, hostname, name, location and DICOM AE titles (FW 261210+).
+  - Backup settings to USB stick: Save, Restore (Merge or Replace). The `.mvrbackup` file holds settings, Activation Keys, report images, custom AI models and uploaded web apps; restored on another device, that device keeps its Activation Keys, IP address, hostname, name, location and DICOM AE titles (FW 261226+).
   - Format USB Storage.
   - Format Internal Storage.
   - Reset settings to default.

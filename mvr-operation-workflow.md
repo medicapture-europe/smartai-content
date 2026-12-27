@@ -27,9 +27,9 @@ Tap the Start button to start a new Study.
 
 The Study starts with entering patient data or selecting a patient from a worklist (DICOM feature activation is required). The desired data input type can be selected on the STUDY INFO SETTINGS screen: Off, Human, Veterinary, Custom.
 
-**Custom** study info (FW 261208+, Settings → System → Study Info → Custom) replaces the medical patient fields with the site's own fields, entered in a form supplied by a **Run in Study** web app (e.g. Site ID, Visit and Disease Type for a clinical trial). Custom study info is not medical: it is not used for DICOM, Worklist or PACS. From FW 261214 it is encrypted on Internal storage like medical study info (earlier firmware stored it unencrypted: do not enter patient-identifying data there). See external-web-applications.md, section *Web Apps in Study*.
+**Custom** study info (FW 261226+, Settings → System → Study Info → Custom) replaces the medical patient fields with the site's own fields, entered in a form supplied by a **Run in Study** web app (e.g. Site ID, Visit and Disease Type for a clinical trial). Custom study info is not medical: it is not used for DICOM, Worklist or PACS. It is encrypted on Internal storage like medical study info. See external-web-applications.md, section *Web Apps in Study*.
 
-While Study Info is not required (Off), "Auto Start new Study" option can be used. It starts new Study automatically after the device is ready after power on and video input is available. When Study is finished manually, it will not restart automatically until the next power on. Since FW 261209, Auto Start does not start while **all** storages enabled for studies are full, and starts as soon as space becomes available; manual Start is never blocked.
+While Study Info is not required (Off), "Auto Start new Study" option can be used. It starts new Study automatically after the device is ready after power on and video input is available. When Study is finished manually, it will not restart automatically until the next power on. Since FW 261226, Auto Start does not start while **all** storages enabled for studies are full, and starts as soon as space becomes available; manual Start is never blocked.
 
 Optional worklist search is available when Study Info is set to Human or Veterinary. Worklist search feature require DICOM package to be activated. However, DEMO worklist is available at any time for training and education.
 
@@ -73,13 +73,13 @@ Images are captured at the natural input resolution and stored as JPEG or PNG. T
 
 JPEG option offers fast capture, good quality, small file size.
 
-PNG option offers lossless quality, bigger file size, slightly longer save time (much longer before FW 261222).
+PNG option offers lossless quality, bigger file size, slightly longer save time (much longer before FW 261226).
 
-**Burst image capture and faster saving (FW 261222+; MVR435/436/450/460, MTR133/156/245):** you can capture the next image right away, without waiting until the previous one is saved. Images are encoded and saved in the background, in the order they were captured. **Up to 4 images** can be waiting to be saved; if you capture faster than that, the next capture is possible as soon as one of them is saved. Images still waiting are not lost when the study is finished: they are all saved. This also works during video recording, without interrupting it. Before FW 261222, the next capture had to wait until the previous image was completely saved.
+**Burst image capture and faster saving (FW 261226+; MVR435/436/450/460, MTR133/156/245):** you can capture the next image right away, without waiting until the previous one is saved. Images are encoded and saved in the background, in the order they were captured. **Up to 4 images** can be waiting to be saved; if you capture faster than that, the next capture is possible as soon as one of them is saved. Images still waiting are not lost when the study is finished: they are all saved. This also works during video recording, without interrupting it. Before FW 261226, the next capture had to wait until the previous image was completely saved.
 
 Time to capture and save one 4K image:
 
-| Format | Before FW 261222 | FW 261222+ |
+| Format | Before FW 261226 | FW 261226+ |
 |---|---|---|
 | JPEG | 1.47 s | 0.27 s |
 | PNG | 4 s | 0.4 s |
@@ -160,7 +160,7 @@ Available Storage capacity is displayed under the Storage icon as the remaining 
 
 It is recommended to check the remaining recording time right after the Start of the Study to ensure enough free storage space for the entire surgical Study.
 
-Storage nearly full warning (FW 261209+, MVR435/436/450/460, MTR133/156/245): storage icons, the Start screen status line and a 5-second Live message turn **amber** when a storage has less than 30 min of recording left (nearly full), blink below 5 min (critically low) and show **FULL** when full. Without camera signal or with "Only images", free space is used instead (nearly full: <10 % and <5 GB; critically low: <2 % and <1 GB). Thresholds are fixed. Details: recorder-features.md, section *Storage nearly full warning*.
+Storage nearly full warning (FW 261226+, MVR435/436/450/460, MTR133/156/245): storage icons, the Start screen status line and a 5-second Live message turn **amber** when a storage has less than 30 min of recording left (nearly full), blink below 5 min (critically low) and show **FULL** when full. Without camera signal or with "Only images", free space is used instead (nearly full: <10 % and <5 GB; critically low: <2 % and <1 GB). Thresholds are fixed. Details: recorder-features.md, section *Storage nearly full warning*.
 
 ### Checklist for the Active Study
 
@@ -193,7 +193,7 @@ Streaming allows external viewers to watch live studies with high quality and lo
 
 Tap on the Back icon to Finish the current Study. The confirmation dialogue will show options to return to Study or Review recordings before the Study Finish. The finish of the Study may trigger the automatic export of recordings and the printing or PDF saving of the auto-generated report (or printing of remaining pages when **Instant print** is enabled, since full pages print automatically during the Study as images are captured). The Review feature provides an opportunity to ensure that all necessary events have been captured and to edit, annotate, or delete recordings before the automatic export and reporting. The Archive function allows you to add more recordings to the Study after it has been closed. In Archive, navigate to the Study folder, open it, and tap the Append button.
 
-### Findings form at Finish Study (FW 261214+)
+### Findings form at Finish Study (FW 261226+)
 
 When the enabled **Run in Study** web app has a `study_end.html` page, **Finish study** stops recording and opens the app's **findings** form, for any study type (Human, Veterinary, Custom, Off). Tap **Save** to store the findings and end the Study as usual (auto report, export). Tap **X** to return to the Study without saving; recording stays stopped. The findings become the body of the report.
 
@@ -218,7 +218,7 @@ That second part is the heart of it. As you tap buttons on the overlay — marki
 
 Nothing is forced and nothing is fixed — the menus are yours to arrange, and the notes you make are the notes *you* care about.
 
-The annotation menus are web apps running over the active Study. From **FW 261208**, a web app with the purpose **Run in Study** (Settings → Advanced → Connections → External apps) shows its `study_active.html` page as a transparent overlay over the live camera preview for the whole Study. Its buttons can show custom information and inject labeled events into the Study timeline, so the overlay works as a study annotation tool. The same app can also provide the **Custom** study info form and, from FW 261214, a **findings** form at Finish Study. See external-web-applications.md, section *Web Apps in Study*.
+The annotation menus are web apps running over the active Study. From **FW 261226**, a web app with the purpose **Run in Study** (Settings → Advanced → Connections → External apps) shows its `study_active.html` page as a transparent overlay over the live camera preview for the whole Study. Its buttons can show custom information and inject labeled events into the Study timeline, so the overlay works as a study annotation tool. The same app can also provide the **Custom** study info form and a **findings** form at Finish Study. See external-web-applications.md, section *Web Apps in Study*.
 
 ### Why it's useful
 
@@ -233,7 +233,7 @@ Your videos and images show you *what* the camera saw. The timeline tells you *w
 
 This first release covers the **capture** side of the timeline: recording events and your live annotations into the file, as the procedure happens. That part is working now.
 
-A typical application is a **clinical trial**: the Run in Study web app collects the trial's custom study info (Site ID, Visit, Disease Type) at Start, and its overlay buttons record procedure annotations (for example colon segments and their status) in the timeline, stored in the Study folder along with the recordings. From FW 261214, its findings form at Finish Study records the results (for example completeness, prep score, complications) and can list the annotations in the report.
+A typical application is a **clinical trial**: the Run in Study web app collects the trial's custom study info (Site ID, Visit, Disease Type) at Start, and its overlay buttons record procedure annotations (for example colon segments and their status) in the timeline, stored in the Study folder along with the recordings. Its findings form at Finish Study records the results (for example completeness, prep score, complications) and can list the annotations in the report.
 
 For now, the timeline is best understood as **supplementary annotation data**: a structured companion to the study, meant to be consumed by third-party processing tools, with clinical trials and dataset collection as the primary target. The videos and images are the memory. The timeline is the meaning — and the raw material for what comes next.  
 
@@ -250,7 +250,7 @@ For now, the timeline is best understood as **supplementary annotation data**: a
 
 - Copy selected studies to USB drive or NAS.
 
-- Edit patient information. With a **Run in Study** web app (FW 261214+), **Edit** asks **Study info** or **Findings**; Findings opens the app's findings form to change the saved findings or add missing ones. Make the report again afterwards.
+- Edit patient information. With a **Run in Study** web app (FW 261226+), **Edit** asks **Study info** or **Findings**; Findings opens the app's findings form to change the saved findings or add missing ones. Make the report again afterwards.
 
 - Report: automatically generate a report for the Study.
 
@@ -287,7 +287,7 @@ For now, the timeline is best understood as **supplementary annotation data**: a
   - Snapshots from Video.
   - Video trimming and splitting, multi-video merging; edited video is saved in a separate file.
 
-- FilmGrid (FW 261214+) in video playback review: pause a video and tap the FilmGrid button (3 × 3 squares icon) to see a 3 × 3 grid of nine frames around the current frame, with spacing 1–6 frames. Step the grid with `<1` / `1>`, drag the seekbar, jump to tags or tap a cell to re-center; zoom and pan apply to all nine cells; Snapshot saves the whole grid as one image. Used for frame-by-frame review of FEES, MBSS, videostroboscopy and laryngoscopy. Details: [FilmGrid](https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/filmgrid.md).
+- FilmGrid (FW 261226+) in video playback review: pause a video and tap the FilmGrid button (3 × 3 squares icon) to see a 3 × 3 grid of nine frames around the current frame, with spacing 1–6 frames. Step the grid with `<1` / `1>`, drag the seekbar, jump to tags or tap a cell to re-center; zoom and pan apply to all nine cells; Snapshot saves the whole grid as one image. Used for frame-by-frame review of FEES, MBSS, videostroboscopy and laryngoscopy. Details: [FilmGrid](https://raw.githubusercontent.com/medicapture-europe/smartai-content/refs/heads/main/filmgrid.md).
 
 - In Report Edit mode, you can finalize and customize the medical report before saving it as a PDF or printing it. Changes to orientation, layout, page size, and mode are remembered as the new defaults, while notes edited on the Report screen apply to the current report only. The following features and customization options are available:
   
@@ -296,7 +296,7 @@ For now, the timeline is best understood as **supplementary annotation data**: a
   - Reporting modes:
     
     - Default: Includes all patient information, study details, and selected images.
-    - Anonymize: Excludes all patient information for privacy-compliant sharing. Findings from a Run in Study web app (FW 261214+) are not filtered.
+    - Anonymize: Excludes all patient information for privacy-compliant sharing. Findings from a Run in Study web app (FW 261226+) are not filtered.
     - Only Images: Generates a clean layout containing only the captured visuals, without text, file names, or dates.
   
   - Report Notes: You can add or edit clinical observations in **Notes before images** (first page, between study info and images) and **Notes after images**. Both fields support Markdown formatting for professional text styling.
@@ -365,7 +365,7 @@ MTR device features an Automatic Video Repair Function, patented by MediCapture�
 The MTR offers flexible options for remotely managing recorders to suit different clinical and technical needs.
 
 - It is possible to control the device directly from an Android tablet using our dedicated MVR Remote App, which lets you manage recordings, take snapshots, and review the study archive.
-- With **Remote Control** (FW 261212+, MVR435/436/450/460, MTR133/156/245), the recorder's whole screen can be seen, heard and operated from a web browser at `https://<recorder address>:3334/screen`, with or without a study and without installing anything. By default each session must be allowed at the recorder.
+- With **Remote Control** (FW 261226+, MVR435/436/450/460, MTR133/156/245), the recorder's whole screen can be seen, heard and operated from a web browser at `https://<recorder address>:3334/screen`, with or without a study and without installing anything. By default each session must be allowed at the recorder.
 - For advanced system integration, MTR supports remote control via a comprehensive API over either a LAN (HTTP) or RS232 serial connection, enabling automated workflows for starting studies, capturing media, and managing PACS communication. Contact MediCapture for API documentation.
 - Additionally, IT administrators can utilize the remote web configuration interface through a standard browser to securely manage device settings, network parameters, and system status from any workstation on the network.
 - All remote services are disabled by default for security reasons. When necessary, enable and assign passwords for the remote access.

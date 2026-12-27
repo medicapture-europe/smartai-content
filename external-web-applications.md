@@ -41,13 +41,13 @@ When creating or editing an app:
 Each application includes configurable options:
 
 * **Block Screensaver:** Prevents the device screensaver from activating while the application is active.  
-* **Purpose: Run in Study** (FW 261208+, replaces the earlier **Run in Live Study** option): the app runs with the Study. Its `study_info.html` page is the **custom Study Info** form (Start / Edit, with **Settings → System → Study Info: Custom**), and its `study_active.html` page runs as a transparent overlay over the live camera preview for the whole Study, e.g. annotation buttons that inject events into the Study timeline, custom info, aiScope inference visualizations or telemetry overlays. Its `study_end.html` page (FW 261214+) is the **findings** form opened at **Finish study** and by **Edit → Findings** in Archive; it writes the report body. A Run in Study app is not shown as a tile and cannot be a default app; only the first enabled one is used. See *Web Apps in Study* below.  
+* **Purpose: Run in Study** (FW 261226+, replaces the earlier **Run in Live Study** option): the app runs with the Study. Its `study_info.html` page is the **custom Study Info** form (Start / Edit, with **Settings → System → Study Info: Custom**), and its `study_active.html` page runs as a transparent overlay over the live camera preview for the whole Study, e.g. annotation buttons that inject events into the Study timeline, custom info, aiScope inference visualizations or telemetry overlays. Its `study_end.html` page is the **findings** form opened at **Finish study** and by **Edit → Findings** in Archive; it writes the report body. A Run in Study app is not shown as a tile and cannot be a default app; only the first enabled one is used. See *Web Apps in Study* below.  
 * **Fix 16:9 Canvas:** Enforces a fixed 16:9 aspect ratio canvas when the app is displayed in the Upper or Lower split-screen view. When a web app runs in portrait mode within an enforced 16:9 canvas, the space beneath the 16:9 area displays External App cards to quickly launch another application.  
 * **Default Home App:** Up to two applications can be designated as default home apps to launch automatically upon startup and user login—one assigned to the upper screen half and another assigned to the lower screen half.
 
 ## **Web Apps in Study ("Run in Study")**
 
-Available from **FW 261208**. Replaces the earlier **Run in Live Study** option. The findings page (`study_end.html`), encrypted Custom study info, and study info in the overlay (`getStudyInfoYaml()`) are available from **FW 261214**.
+Available from **FW 261226**. Replaces the earlier **Run in Live Study** option.
 
 ### Summary
 
@@ -70,7 +70,7 @@ The pages talk to the device through `window.MvrOverlay`, documented in *MVR web
 
 * **Clinical trials:** custom study info (Site ID, Visit, Disease Type, …) instead of patient data, and study annotations recorded in the study timeline next to the videos and images, ready for trial data analysis and dataset collection.
 * **Study annotation tool:** overlay buttons that show custom information and inject labeled events into the study timeline at the exact moment of the tap (segments, actions, findings).
-* **End-of-study findings and structured reports (FW 261214+):** a findings form at **Finish study** (e.g. cecum reached, withdrawal time, prep score, complications) whose text becomes the body of the study report, in the site's own wording.
+* **End-of-study findings and structured reports (FW 261226+):** a findings form at **Finish study** (e.g. cecum reached, withdrawal time, prep score, complications) whose text becomes the body of the study report, in the site's own wording.
 * **Research and teaching:** structured, non-patient metadata and time-stamped markers for later review.
 * **Industrial inspection:** own fields (Part number, Line, Inspector) instead of medical patient fields.
 * **Live visualizations:** aiScope inference results, real-time telemetry or graphic overlays over the camera preview.
@@ -108,7 +108,7 @@ Rules for all pages:
 
 **Custom** study info lets a site record its own study fields instead of the medical patient fields (**Human** / **Veterinary**). Examples are a clinical trial (Site ID, Visit, Disease Type) or an industrial inspection (Part number, Line, Inspector). The fields are entered in the app's `study_info.html` form. MVR does not need any change for a new set of fields: only the form changes.
 
-Custom study info is **not medical**: it is not used for DICOM, Worklist or PACS. Like medical study info, it is stored encrypted on Internal storage. Firmware before FW 261214 stored it unencrypted; studies saved by that firmware keep their unencrypted file until their info is edited. On that older firmware, do not put patient names, dates of birth or other patient-identifying data into custom fields.
+Custom study info is **not medical**: it is not used for DICOM, Worklist or PACS. Like medical study info, it is stored encrypted on Internal storage.
 
 #### What the user sees
 
@@ -129,7 +129,7 @@ Custom study info is **not medical**: it is not used for DICOM, Worklist or PACS
 | Study text burned into video and images | yes | no (date/time stamp still follows its own setting) |
 | PACS export, Copy as DCM | available | not available; studies are copied without DCM conversion |
 | NAS export, USB copy | available | available |
-| Study info file | `study_info.yaml`, encrypted on Internal storage | the same (studies saved before FW 261214: unencrypted until edited) |
+| Study info file | `study_info.yaml`, encrypted on Internal storage | the same |
 | Remote App | as before | view and search only, no edit |
 
 If PACS export is already configured when Custom is selected, it stays configured but shows a warning, and studies with custom info are not sent.
@@ -204,7 +204,7 @@ Each tap records one `"ext"` event; MVR adds `ts`, `ev` and `ip`:
 
 ### Findings at the end of the study
 
-Available from **FW 261214**.
+Available from **FW 261226**.
 
 `study_end.html` records the results of the study when it is finished, for any study type (Human, Veterinary, Custom, Study Info off). The page composes them as **Markdown**: a report title, the procedure, the findings from its fields, statistics, the annotations made during the study. The device saves it as `study_end.md` in the study folder (encrypted on Internal storage) and shows it as the **body of the report**, below the study info header. The site decides what the report body says without any change to the device.
 
@@ -269,7 +269,6 @@ Rules for the findings page:
 | "… study_end.html … could not be loaded" | An `HTTP`/`HTTPS` app: check the network and the server. A `LOCAL` app: upload the zip again. |
 | Edit → Findings shows an error instead of the form | The saved findings can't be read (e.g. network storage unreachable). They are not replaced; try again when the storage is available. |
 | A page gets `null` from `getStudyInfoYaml()` on the device | The page is not on the app's own origin (it navigated elsewhere, or redirected to another host or port), or the study has no info. |
-| The overlay's timeline events have no visit | The sample overlay reads the visit with `getStudyInfoYaml()`, which works in the overlay only from FW 261214; older firmware returns `null` there. |
 | Findings missing in the report | The study was finished without the form (see above): add them with **Edit → Findings** in Archive, then make the report again. *Only images* mode leaves them out. |
 | A table in the findings shows as running text | The report does not draw Markdown tables: use a list. |
 
@@ -325,8 +324,8 @@ When developing custom web applications for MVR, MTR, or MSP devices, follow the
 * **Live Study & Recording State Feeds (SSE):** Real-time Server-Sent Event (SSE) streams (/study/events) push live recording state changes (start, pause, resume, stop), snapshot triggers, and camera signal updates directly to the web app without polling.  
 * **Real-Time Vision-AI Data Stream:** The /ai/events feed delivers continuous live inference results directly from the built-in aiScope vision AI inference engine to the web app for displaying live graphic overlays or diagnostic indicators.  
 * **Custom Medical Timeline Logging:** Web apps can write custom events, markers, and notes into the active medical study's timeline (timeline.ndjson) using native bridge methods (injectTimelineEvent).  
-* **Custom Study Info (FW 261208+):** A Run in Study app's `study_info.html` form reads and submits custom study fields (getStudyInfoYaml() / submitStudyInfoYaml()) when Study Info is set to Custom.  
-* **Findings and Report Body (FW 261214+):** A Run in Study app's `study_end.html` form reads and saves the study findings as Markdown (getStudyEndMarkdown() / submitStudyEndMarkdown()); the report shows them as its body.  
+* **Custom Study Info (FW 261226+):** A Run in Study app's `study_info.html` form reads and submits custom study fields (getStudyInfoYaml() / submitStudyInfoYaml()) when Study Info is set to Custom.  
+* **Findings and Report Body (FW 261226+):** A Run in Study app's `study_end.html` form reads and saves the study findings as Markdown (getStudyEndMarkdown() / submitStudyEndMarkdown()); the report shows them as its body.  
 * **Interactive Touch Gesture Control:** When running as a transparent overlay over active camera views (`study_active.html` of a Run in Study app), web apps can use native gesture reporting (reportInteractive()) to intercept touch inputs while letting underlying native controls remain accessible.
 
 # MVR web-app JavaScript bridge (`window.MvrOverlay`)
@@ -635,8 +634,7 @@ page of your **Run in Study** app (see above):
 Without such an app or page, a study starts with empty custom info.
 
 The fields are stored in `study_info.yaml` in the study folder, encrypted on
-Internal storage like medical study info (studies saved before FW 261214 keep
-their unencrypted file until their info is edited).
+Internal storage like medical study info.
 They are shown as `Key: Value` lines on the Info, Archive and Report screens, and
 Archive search matches them. Custom studies are never sent to PACS or converted
 to DICOM, have no text on video stamps and no ID in folder names; NAS export works.
@@ -671,8 +669,6 @@ of `localStorage` and of anything you send elsewhere, and do not copy patient
 identifiers into `study_end.md` (see below). For an `HTTP`/`HTTPS` Run in Study
 app this hands patient data to a page from a server, and to anything that page
 loads: prefer a `LOCAL` app.
-
-Firmware before FW 261214 returns `null` in the overlay.
 
 ```yaml
 Type: "HUMAN"
@@ -722,7 +718,7 @@ A complete example form (clinical trial intake) is
 
 ## Study end: findings (`study_end.md`)
 
-Available from FW 261214.
+Available from FW 261226.
 
 The `study_end.html` page of a **Run in Study** app records the results of the
 study, for **every study type** (Human, Veterinary, Custom, Study Info off):

@@ -1,10 +1,10 @@
 # Reporting and Automation Reporting
 
 Applicable to all MediCapture **MVR** and **MTR** medical video recorders.
-Firmware version: **261207 or newer**.
+Firmware version: **261226 or newer**.
 *Note: Older firmware versions (FW 250924+) support basic Automation Reporting, but may lack newer options such as images-per-row layouts, notes before images, "Study info on first page only", and Instant print.*
 
-A report is a printable document (**PDF** or **paper**) of a study containing the study information (for **Custom** study info, FW 261208+: the custom fields as `Name: value` rows), the study's findings (FW 261214+, from a **Run in Study** web app), selected images with their notes and annotations, custom report notes, a signature/stamp image, and a footer. Reports can be created manually on the **Report** screen, or automatically via **Auto reporting** (at the end of a study, or page-by-page during the study with **Instant print**).
+A report is a printable document (**PDF** or **paper**) of a study containing the study information (for **Custom** study info, FW 261226+: the custom fields as `Name: value` rows), the study's findings (FW 261226+, from a **Run in Study** web app), selected images with their notes and annotations, custom report notes, a signature/stamp image, and a footer. Reports can be created manually on the **Report** screen, or automatically via **Auto reporting** (at the end of a study, or page-by-page during the study with **Instant print**).
 
 ---
 
@@ -32,7 +32,7 @@ Every generated report can include the following elements:
 18. **Report Notes (after images)** — ending notes (e.g., findings or diagnosis), written in Markdown.
 19. **Image at the end of report** — institution stamp or physician signature placed after the ending notes.
 20. **Footer Text** — Markdown text placed at the bottom left of every page.
-21. **Findings** (FW 261214+, only with a **Run in Study** web app) — the report body written by the app's findings form, placed on the first page after the study information and before *Notes before images*. See [Findings](#findings-from-a-run-in-study-web-app).
+21. **Findings** (FW 261226+, only with a **Run in Study** web app) — the report body written by the app's findings form, placed on the first page after the study information and before *Notes before images*. See [Findings](#findings-from-a-run-in-study-web-app).
 
 ### How Pages Are Laid Out
 
@@ -48,7 +48,7 @@ Every generated report can include the following elements:
 
 ### Findings from a Run in Study Web App
 
-Available from **FW 261214**. A site's own **Run in Study** web app can provide a findings form (`study_end.html`) for any study type. The form opens at **Finish study**, and its text becomes the **body of the report**: for example a report title, the procedure, the results, statistics and the annotations made during the study.
+Available from **FW 261226**. A site's own **Run in Study** web app can provide a findings form (`study_end.html`) for any study type. The form opens at **Finish study**, and its text becomes the **body of the report**: for example a report title, the procedure, the results, statistics and the annotations made during the study.
 
 - **Position:** page 1, after the study information and before *Notes before images*. With **Instant print**, page 1 is printed before the findings exist, so they come at the end of the report, before *Notes after images*.
 - **Modes:** *Only images* leaves the findings out. *Anonymize* shows them **unchanged**, so the findings must not contain patient names, IDs or birth dates.
@@ -130,7 +130,7 @@ Access them via **Settings > Archive > Report Settings**, or directly from the *
 
 | Setting | Description |
 |---|---|
-| **Report preview** | Shows three sample pages built with the current settings — the first page, a full middle page, and the last page (with notes and signature) — so changes are visible immediately. Patient info is excluded from this preview. Includes a sample findings block when a Run in Study web app is enabled (FW 261214+). |
+| **Report preview** | Shows three sample pages built with the current settings — the first page, a full middle page, and the last page (with notes and signature) — so changes are visible immediately. Patient info is excluded from this preview. Includes a sample findings block when a Run in Study web app is enabled (FW 261226+). |
 | **Header image** | Image at the top of the first page (e.g., hospital logo). Upload a **JPG** or **PNG** from the **root folder of USB storage** or via the **Remote Configuration** web page. Recommended resolution is around **2048 x 256** (aspect ratio ~**8:1 to 10:1**). Shown whole (never cropped) and takes at most half of the first page. |
 | **Image at the end of report** | Doctor's signature or institution stamp placed after the ending notes. Upload a **JPG** or **PNG** from the **root folder of USB storage** or via **Remote Configuration**. Printed at its **natural size** and **never enlarged** (a very large image is reduced to fit the page). If it does not fit at the end of the last page, it moves to a new page. |
 | **Footer text** | Markdown text placed at the **bottom left** of every page. |
@@ -154,7 +154,7 @@ Access them via **Settings > Archive > Report Settings**, or directly from the *
 - **PDF:** Automatically generates the report when the study finishes and saves it as a PDF in the study case folder.
 - **Instant print:** When the printer and report settings are configured properly, printing starts automatically **during the study** as soon as enough images are captured to fill a page. The remaining pages (with the last images, notes after images, and the signature) are printed at the end of the study.
   - Because full pages are printed early, earlier pages cannot be rearranged later.
-  - Findings from a Run in Study web app (FW 261214+) exist only once the study is finished, so they are printed at the end, before the notes after images.
+  - Findings from a Run in Study web app (FW 261226+) exist only once the study is finished, so they are printed at the end, before the notes after images.
   - When a closed study is continued (**Append**), newly captured images are printed after the pages already printed.
 
 *Note on printer setup:* **Print** and **Instant print** require an active network connection and a default network printer selected under **Settings > Printer** (USB-tethered printers are not supported).
