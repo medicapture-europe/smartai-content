@@ -140,9 +140,8 @@ Network services are **off by default** to minimize the attack surface and provi
 
 | Comms Service | Port Number | Protocol | Direction | Status | Notes |
 |---|---|---|---|---|---|
-| HTTPS (Remote) | 3333 | TCP | Inbound/Outbound | Disabled by default | Remote device settings and secure video streaming. Server. |
-| HTTPS (Remote) | 3334 | TCP | Inbound/Outbound | Disabled by default | Alternative port for remote settings and secure video streaming. Server. |
-| HTTPS | 443 | TCP | Inbound/Outbound | Disabled by default | Standard secure web interface access. Server. |
+| HTTP (Remote) | 3333 | TCP | Inbound/Outbound | Disabled by default | Remote device settings, API and video streaming, not encrypted. Used when Remote Access is on and **Use https** is off. Server. |
+| HTTPS (Remote) | 3334 | TCP | Inbound/Outbound | Disabled by default | Remote device settings, API, secure video streaming and Remote Control. Used instead of port 3333 when **Use https** is on. Server. |
 | DICOM Store | 104 | TCP | Outbound | Disabled by default | Transfer of captured studies to PACS/VNA. Client. |
 | DICOM MWL | 104 | TCP | Inbound/Outbound | Disabled by default | Modality Worklist queries for patient data. Client. |
 | Samba/SMB | 445 | TCP | Outbound | Disabled by default | Mapping network drives for automated file storage. Client. |
