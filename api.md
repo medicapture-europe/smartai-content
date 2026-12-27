@@ -1224,7 +1224,8 @@ Create thumbnail (small image) of current camera output. Result is delivered asy
 
 #### `GET /api/study/video`
 Get video stream preview. The stream is continuous until client doesn't close connection, or study is finished, or some error is encountered.  
-Video stream is in fragmented-mp4 format. It doesn't contain audio.
+Video stream is in fragmented-mp4 format. It doesn't contain audio.  
+Since FW 261226 it shows only the area of interest (AOI), like `stream/video`, and it ends when the AOI is changed: request it again.
 
 
 #### `GET /api/study/audio`
@@ -1242,7 +1243,8 @@ and there is no active recording (except of paraller recording, which allows cam
 
 #### `GET /api/study/camera/aoi`
 Available since FW 261226. Needs an active study.  
-Area of interest (AOI) of the active camera: the part of the picture that is recorded and captured in images, the same as set with the on-screen AOI editor. The live preview and the stream still show the whole picture, with the AOI marked by a frame.
+Area of interest (AOI) of the active camera: the part of the picture that is recorded and captured in images, the same as set with the on-screen AOI editor. The live preview on the device shows the whole picture, with the AOI marked by a frame.  
+Since FW 261226 the stream (`stream/video` and the remote preview `study/video`) shows only the AOI; changing the AOI ends running streams with status `INPUT_CHANGED` (start the stream again). Before, the stream showed the whole picture.  
 The AOI is remembered per video input and signal resolution (`aoi_list` setting).
 
 Response:
@@ -1261,7 +1263,7 @@ Response:
 ```
 
 #### `PUT /api/study/camera/aoi`
-Set the AOI of the active camera. It applies at once: to the AOI frame in the live picture, to captured images and to the next recording.
+Set the AOI of the active camera. It applies at once: to the AOI frame in the live picture, to captured images, to the next recording and to the stream (running streams end with status `INPUT_CHANGED`: start the stream again).
 
 POST-data:
 ```
@@ -1398,7 +1400,7 @@ Possible values:
 - NO = no streaming is active
 - ACTIVE = this client is receiving video stream
 - NO_STUDY = study is not started
-- INPUT_CHANGED = input changed (camera disconnected or swapped)
+- INPUT_CHANGED = input changed (camera disconnected or swapped; since FW 261226 also when the AOI is changed: start the stream again)
 - ERROR = input error occured
 - REMOVED = this client was removed by device operator
 
@@ -2966,7 +2968,8 @@ paths:
       summary: Get area of interest of the active camera
       description: >-
         The part of the picture that is recorded and captured in images, as set with the on-screen AOI editor;
-        the live preview and the stream show the whole picture. Remembered per video input and signal resolution.
+        the live preview on the device shows the whole picture, stream/video and study/video only the AOI. Changing the AOI ends running streams
+        with status INPUT_CHANGED. Remembered per video input and signal resolution.
       security:
         - sessionAuth: []
       responses:

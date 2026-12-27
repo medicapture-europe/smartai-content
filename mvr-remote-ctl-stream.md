@@ -263,13 +263,15 @@ Streaming activation is secure, requiring a password-protected user account on t
   | 480p 15 fps | 0.2 Mbit/s | 0.75 Mbit/s |
 
   The bitrate is per viewer: 4 viewers of a 4K60 Super stream need about 128 Mbit/s from the recorder.
+- **Area of Interest (AOI)** (FW 261226+): when an AOI is set on the recorder, the stream shows only the AOI (before FW 261226 it showed the whole picture). Changing the AOI interrupts the stream for about 2 seconds.
+- **Camera signal lost** (FW 261226+): the stream page shows a large "No video signal" until the signal is back.
 - All viewers share one stream encoder. Changed stream settings apply when streaming starts again after the last viewer left.
-- The remote-control live preview (MVR Remote App, API `study/video`) uses the same stream settings.
+- The remote-control live preview (MVR Remote App, API `study/video`) uses the same stream settings and, from FW 261226, also shows only the AOI.
 - Viewing options on the WEB browser:
   - Full-screen view
   - Picture-in-picture overlay
   - Snapshot (downloads a PNG file)
-  - Record (FW 261226+, only when **Allow record stream** is on in Settings → Advanced → Connections → Remote Access, default Off): saves the live video on the PC as `live_video_<date>_<time>.mp4`; also saved when the study ends or the camera signal is lost. Nothing is recorded on the recorder.
+  - Record (FW 261226+, only when **Allow record stream** is on in Settings → Advanced → Connections → Remote Access, default Off): saves the live video on the PC as `live_video_<date>_<time>.mp4`; also saved when the study ends, the camera signal is lost or the AOI is changed. Nothing is recorded on the recorder.
 - Maximum simultaneous stream viewers: **4**. A viewer is identified by user name and IP address and can watch one stream at a time; a 5th viewer is refused.
 - Streaming never slows down recording. A viewer whose network is too slow skips frames until the next key frame, without affecting the other viewers. A viewer that disconnects is removed from the viewer list at once; a viewer that stays connected but receives nothing for 30 seconds is dropped, freeing its place.
 

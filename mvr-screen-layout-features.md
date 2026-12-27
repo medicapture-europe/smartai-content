@@ -136,7 +136,7 @@ AOI is also used during PIP and parallel recording.
 
 Stamps, overlays, and PIP: all are aligned to the AOI.
 
-AOI settings do not affect live Study preview or streaming - Live is showing in the same way as it is now. AOI only affects image and video capture. Visually, the area outside of the AOI is slightly dimmed.
+AOI settings do not affect the live Study preview on the recorder: it still shows the whole picture, with the area outside the AOI slightly dimmed. AOI affects image and video capture and, from FW 261226, the video stream, which then shows only the AOI (before FW 261226 the stream showed the whole picture). Changing the AOI interrupts a running stream for about 2 seconds.
 
 ### FAQs
 

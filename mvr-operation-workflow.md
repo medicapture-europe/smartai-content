@@ -53,7 +53,7 @@ Two video sources can be combined into one video PIP (Picture-In-Picture) or Spl
 
 Parallel recording records both inputs simultaneously, but in two separate files within the same folder. You can see only one input in the live view screen; the second input is recorded and captured as well.
 
-The Area Of Interest (AOI) feature allows selecting a rectangular area of the input signal, so that only that area is captured in images and videos. To activate AOI, tap and hold on the live (real-time) screen until the AOI guide symbols appear. Adjust the AOI size by dragging a corner handle; move the AOI rectangle by dragging the move handle. Confirm the AOI selection by tapping “✓”. To cancel (deactivate) AOI, tap “X”.
+The Area Of Interest (AOI) feature allows selecting a rectangular area of the input signal, so that only that area is captured in images and videos and, from FW 261226, shown in the video stream. To activate AOI, tap and hold on the live (real-time) screen until the AOI guide symbols appear. Adjust the AOI size by dragging a corner handle; move the AOI rectangle by dragging the move handle. Confirm the AOI selection by tapping “✓”. To cancel (deactivate) AOI, tap “X”.
 
 AOI can be selected independently for each input. AOI is taken into account when inputs are combined using PIP or Split view.
 
